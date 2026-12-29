@@ -1,0 +1,74 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Haste da Antena -->
+    <path
+        android:pathData="M 65 37 L 76 24"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round" />
+
+    <!-- LED da Antena Ciano Neon -->
+    <path
+        android:pathData="M 76 24 m -5,0 a 5,5 0 1,0 10,0 a 5,5 0 1,0 -10,0"
+        android:fillColor="#3300F2FE" />
+    <path
+        android:pathData="M 76 24 m -3.5,0 a 3.5,3.5 0 1,0 7,0 a 3.5,3.5 0 1,0 -7,0"
+        android:fillColor="#00F2FE" />
+    <path
+        android:pathData="M 76 24 m -1.6,0 a 1.6,1.6 0 1,0 3.2,0 a 1.6,1.6 0 1,0 -3.2,0"
+        android:fillColor="#E0FFFF" />
+
+    <!-- Aletas / Orelhas Laterais -->
+    <path
+        android:pathData="M 27 51 h 4 v 12 h -4 z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M 77 51 h 4 v 12 h -4 z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Capacete Branco com borda Ciano Neon -->
+    <path
+        android:pathData="M 31 35 h 46 a 14 14 0 0 1 14 14 v 16 a 14 14 0 0 1 -14 14 h -46 a 14 14 0 0 1 -14 -14 v -16 a 14 14 0 0 1 14 -14 z"
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#00F2FE"
+        android:strokeWidth="1.6" />
+
+    <!-- Visor Preto OLED Profundo -->
+    <path
+        android:pathData="M 35 39 h 38 a 10 10 0 0 1 10 10 v 12 a 10 10 0 0 1 -10 10 h -38 a 10 10 0 0 1 -10 -10 v -12 a 10 10 0 0 1 10 -10 z"
+        android:fillColor="#000000" />
+
+    <!-- Reflexo de Vidro Suave no Visor -->
+    <path
+        android:pathData="M 36 44 C 36 41, 40 40, 48 40 L 70 40 C 72 40, 73 41, 73 42 C 65 44, 45 47, 36 53 Z"
+        android:fillColor="#30FFFFFF" />
+
+    <!-- Bochechas Rosadas -->
+    <path
+        android:pathData="M 40 64 m -3,0 a 3,1.6 0 1,0 6,0 a 3,1.6 0 1,0 -6,0"
+        android:fillColor="#B0FF4D79" />
+    <path
+        android:pathData="M 68 64 m -3,0 a 3,1.6 0 1,0 6,0 a 3,1.6 0 1,0 -6,0"
+        android:fillColor="#B0FF4D79" />
+
+    <!-- Olho Esquerdo Ciano Neon com Pupila Reflexiva -->
+    <path
+        android:pathData="M 45 54 m -4.5,0 a 4.5,6 0 1,0 9,0 a 4.5,6 0 1,0 -9,0"
+        android:fillColor="#00F2FE" />
+    <path
+        android:pathData="M 46.5 52.5 m -1.6,0 a 1.6,2 0 1,0 3.2,0 a 1.6,2 0 1,0 -3.2,0"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Olho Direito Ciano Neon com Pupila Reflexiva -->
+    <path
+        android:pathData="M 63 54 m -4.5,0 a 4.5,6 0 1,0 9,0 a 4.5,6 0 1,0 -9,0"
+        android:fillColor="#00F2FE" />
+    <path
+        android:pathData="M 64.5 52.5 m -1.6,0 a 1.6,2 0 1,0 3.2,0 a 1.6,2 0 1,0 -3.2,0"
+        android:fillColor="#FFFFFF" />
+
+</vector>

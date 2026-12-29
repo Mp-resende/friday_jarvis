@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-br"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --scanline-color: rgba(0, 210, 255, 0.03);
+        }
+        body {
+            background-color: #050b18;
+            background-image: linear-gradient(var(--scanline-color) 1px, transparent 1px);
+            background-size: 100% 4px;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(14, 20, 23, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(165, 231, 255, 0.15);
+            position: relative;
+        }
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: -1px; left: -1px;
+            width: 16px; height: 16px;
+            border-top: 2px solid #a5e7ff;
+            border-left: 2px solid #a5e7ff;
+            z-index: 10;
+        }
+        .glass-panel::after {
+            content: '';
+            position: absolute;
+            bottom: -1px; right: -1px;
+            width: 16px; height: 16px;
+            border-bottom: 2px solid #a5e7ff;
+            border-right: 2px solid #a5e7ff;
+            z-index: 10;
+        }
+        .panel-deco-tr {
+            position: absolute;
+            top: -1px; right: -1px;
+            width: 16px; height: 16px;
+            border-top: 2px solid #a5e7ff;
+            border-right: 2px solid #a5e7ff;
+        }
+        .panel-deco-bl {
+            position: absolute;
+            bottom: -1px; left: -1px;
+            width: 16px; height: 16px;
+            border-bottom: 2px solid #a5e7ff;
+            border-left: 2px solid #a5e7ff;
+        }
+        .panel-deco-line {
+            position: absolute;
+            top: 50%;
+            left: -4px;
+            width: 2px;
+            height: 40px;
+            background: rgba(165, 231, 255, 0.5);
+            transform: translateY(-50%);
+        }
+        .glow-text {
+            text-shadow: 0 0 8px rgba(0, 210, 255, 0.6);
+        }
+        .glow-border-active {
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+            border-color: rgba(0, 210, 255, 0.5);
+        }
+        .status-orb {
+            animation: breathe 3s infinite ease-in-out;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 10px rgba(71, 214, 255, 0.8); }
+        }
+        .terminal-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background: #a5e7ff;
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        .grid-bg {
+            background-image: radial-gradient(circle, rgba(0, 210, 255, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* Custom scrollbar for terminal */
+        #log-terminal::-webkit-scrollbar {
+            width: 4px;
+        }
+        #log-terminal::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #log-terminal::-webkit-scrollbar-thumb {
+            background: rgba(165, 231, 255, 0.2);
+            border-radius: 2px;
+        }
+        .connection-line-h {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 210, 255, 0.2), transparent);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .connection-line-v {
+            position: absolute;
+            width: 1px;
+            background: linear-gradient(180deg, transparent, rgba(0, 210, 255, 0.2), transparent);
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface-container-highest": "#2f3639",
+                "tertiary-container": "#ffb06e",
+                "primary": "#a5e7ff",
+                "surface-tint": "#47d6ff",
+                "on-tertiary": "#4d2600",
+                "on-tertiary-container": "#7a4000",
+                "on-primary-container": "#00566a",
+                "secondary-fixed-dim": "#afc6ff",
+                "error-container": "#93000a",
+                "tertiary": "#ffd5b7",
+                "on-surface-variant": "#bbc9cf",
+                "secondary-fixed": "#d9e2ff",
+                "surface-dim": "#0e1417",
+                "surface": "#0e1417",
+                "primary-fixed": "#b6ebff",
+                "surface-variant": "#2f3639",
+                "surface-bright": "#333a3d",
+                "on-secondary": "#002d6d",
+                "secondary-container": "#548dff",
+                "tertiary-fixed-dim": "#ffb77d",
+                "on-tertiary-fixed": "#2f1500",
+                "on-secondary-fixed": "#001944",
+                "primary-fixed-dim": "#47d6ff",
+                "secondary": "#afc6ff",
+                "outline-variant": "#3c494e",
+                "on-primary": "#003543",
+                "inverse-surface": "#dde3e7",
+                "inverse-on-surface": "#2b3134",
+                "outline": "#859399",
+                "inverse-primary": "#00677f",
+                "primary-container": "#00d2ff",
+                "on-primary-fixed-variant": "#004e60",
+                "surface-container-lowest": "#090f12",
+                "tertiary-fixed": "#ffdcc3",
+                "on-surface": "#dde3e7",
+                "surface-container": "#1a2123",
+                "surface-container-low": "#161d1f",
+                "surface-container-high": "#242b2e",
+                "on-secondary-fixed-variant": "#00429a",
+                "on-error": "#690005",
+                "on-tertiary-fixed-variant": "#6e3900",
+                "on-primary-fixed": "#001f28",
+                "error": "#ffb4ab",
+                "on-background": "#dde3e7",
+                "on-secondary-container": "#002760",
+                "on-error-container": "#ffdad6",
+                "background": "#0e1417"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "margin-desktop": "32px",
+                "margin-mobile": "16px",
+                "container-max": "1440px",
+                "unit": "4px",
+                "gutter": "16px"
+            },
+            "fontFamily": {
+                "data-value": ["Space Mono"],
+                "headline-md": ["Space Grotesk"],
+                "display-lg": ["Space Grotesk"],
+                "body-md": ["Inter"],
+                "display-lg-mobile": ["Space Grotesk"],
+                "data-label": ["Space Mono"]
+            },
+            "fontSize": {
+                "data-value": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                "data-label": ["12px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="text-on-surface font-body-md min-h-screen grid-bg relative">
+<!-- Top AppBar -->
+<header class="fixed top-0 w-full h-16 bg-surface/60 backdrop-blur-xl border-b border-primary/30 shadow-[0_0_20px_rgba(0,210,255,0.15)] flex items-center justify-between px-margin-desktop z-50">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-container text-2xl" style="font-variation-settings: 'FILL' 1;">potted_plant</span>
+<h1 class="font-headline-md text-headline-md uppercase tracking-widest text-primary">CORE_OS_v2.4</h1>
+</div>
+<div class="hidden md:flex gap-8">
+<nav class="flex gap-6 items-center">
+<span class="font-data-label text-data-label uppercase text-on-surface-variant cursor-pointer hover:bg-primary/10 px-3 py-1 transition-all duration-300">Integridade</span>
+<span class="font-data-label text-data-label uppercase text-on-surface-variant cursor-pointer hover:bg-primary/10 px-3 py-1 transition-all duration-300">Memória</span>
+<span class="font-data-label text-data-label uppercase text-on-surface-variant cursor-pointer hover:bg-primary/10 px-3 py-1 transition-all duration-300">Lembretes</span>
+<span class="font-data-label text-data-label uppercase text-primary-container border-b-2 border-primary-container bg-gradient-to-t from-primary/10 to-transparent px-3 py-1 transition-all duration-300">Desempenho</span>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex flex-col items-end">
+<span class="font-data-label text-[10px] text-primary/60 uppercase">System Status</span>
+<span class="font-data-value text-data-value text-primary glow-text uppercase">Nominal</span>
+</div>
+<div class="w-3 h-3 bg-primary rounded-full status-orb shadow-[0_0_10px_#a5e7ff]"></div>
+</div>
+</header>
+<main class="pt-24 pb-24 px-margin-desktop container mx-auto max-w-container-max space-y-gutter relative">
+<!-- Connection lines background -->
+<div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+<div class="connection-line-v top-24 bottom-24 left-[50%]"></div>
+<div class="connection-line-h top-[430px] left-0 right-0"></div>
+<div class="connection-line-v top-[430px] bottom-24 left-[25%]"></div>
+<div class="connection-line-h top-[800px] left-0 right-0"></div>
+</div>
+<!-- TOP ROW: Gauges & 3D Core -->
+<section class="grid grid-cols-1 lg:grid-cols-4 gap-gutter relative z-10">
+<!-- 3D Neural Core Visualizer (Primary Telemetry) -->
+<div class="lg:col-span-2 glass-panel p-6 flex flex-col items-center justify-center relative overflow-hidden h-[400px]">
+<div class="panel-deco-tr"></div>
+<div class="panel-deco-bl"></div>
+<div class="panel-deco-line"></div>
+<div class="absolute top-4 left-4 z-20">
+<h3 class="font-data-label text-data-label uppercase text-primary/60">Fluid Neural Core</h3>
+<p class="font-data-value text-[10px] text-primary-container uppercase tracking-tighter">Sync State: Active</p>
+</div>
+<div class="absolute top-4 right-4 z-20 text-right">
+<p class="font-data-label text-[10px] text-primary/50">STABLE_FLOW: <span class="text-primary">ACTIVE</span></p>
+<p class="font-data-label text-[10px] text-primary/50">COORD: <span class="text-primary">[X: 45.2, Y: 12.8]</span></p>
+</div>
+<div class="w-full h-full cursor-pointer" id="threejs-container-ANIMATION_14"></div>
+<div class="absolute bottom-4 right-4 z-20 text-right">
+<span class="font-data-label text-[10px] text-on-surface-variant uppercase">Neural Synapse Load</span>
+<div class="w-24 h-1 bg-surface-variant mt-1 rounded-full">
+<div class="h-full bg-primary-container w-[42%] transition-all duration-1000" id="core-sync-bar"></div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-gutter h-full">
+<!-- Gemini Latency -->
+<div class="glass-panel p-6 flex flex-col items-center justify-center space-y-4 relative">
+<div class="panel-deco-tr"></div>
+<div class="panel-deco-bl"></div>
+<div class="absolute top-2 right-2 flex flex-col text-right">
+<span class="font-data-label text-[8px] text-primary/60">PKT_LOSS: 0.01%</span>
+<span class="font-data-label text-[8px] text-primary/60">JITTER: 2ms</span>
+</div>
+<h3 class="font-data-label text-data-label uppercase text-primary/60 self-start">Gemini Latency</h3>
+<div class="relative w-32 h-32 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90">
+<circle class="text-surface-variant" cx="64" cy="64" fill="transparent" r="56" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-primary-container drop-shadow-[0_0_8px_rgba(0,210,255,0.6)]" cx="64" cy="64" fill="transparent" r="56" stroke="currentColor" stroke-dasharray="351" stroke-dashoffset="105" stroke-width="8"></circle>
+</svg>
+<div class="absolute flex flex-col items-center">
+<span class="font-display-lg text-headline-md text-primary glow-text" id="latency-val">142</span>
+<span class="font-data-label text-[10px] uppercase text-on-surface-variant">ms</span>
+</div>
+</div>
+<div class="w-full h-1 bg-surface-variant overflow-hidden">
+<div class="h-full bg-primary-container w-[70%] animate-pulse"></div>
+</div>
+</div>
+<!-- CPU Load -->
+<div class="glass-panel p-6 flex flex-col space-y-4 relative">
+<div class="panel-deco-tr"></div>
+<div class="panel-deco-bl"></div>
+<div class="absolute top-2 right-2 flex flex-col text-right">
+<span class="font-data-label text-[8px] text-primary/60">KERN_TEMP: 45°C</span>
+<span class="font-data-label text-[8px] text-primary/60">FAN_SPD: 3200 RPM</span>
+</div>
+<h3 class="font-data-label text-data-label uppercase text-primary/60">CPU Load</h3>
+<div class="flex-grow flex items-end justify-between gap-1 h-24">
+<div class="w-full bg-primary/10 h-[40%]"></div>
+<div class="w-full bg-primary/20 h-[60%]"><div class="w-full bg-primary/10 h-[40%]"></div><div class="w-full bg-primary/20 h-[60%]"></div><div class="w-full bg-primary/30 h-[85%]"></div><div class="w-full bg-gradient-to-t from-primary-container to-tertiary-container h-[92%] shadow-[0_0_15px_rgba(255,176,110,0.4)]"></div><div class="w-full bg-primary/40 h-[70%]"></div><div class="w-full bg-primary/20 h-[50%]"></div><div class="w-full bg-primary/10 h-[30%]"></div></div>
+<div class="w-full bg-primary/30 h-[85%]"></div>
+<div class="w-full bg-primary-container h-[92%] shadow-[0_0_10px_rgba(0,210,255,0.5)]"></div>
+<div class="w-full bg-primary/40 h-[70%]"></div>
+<div class="w-full bg-primary/20 h-[50%]"></div>
+<div class="w-full bg-primary/10 h-[30%]"></div>
+</div>
+<div class="flex justify-between items-baseline">
+<span class="font-display-lg text-headline-md text-primary glow-text" id="cpu-val">34.8%</span>
+<span class="font-data-label text-[10px] text-on-surface-variant uppercase">Quantum-4</span>
+</div>
+</div>
+</div>
+</section>
+<!-- MIDDLE ROW: Interactive Chart & Uptime -->
+<section class="grid grid-cols-1 lg:grid-cols-4 gap-gutter relative z-10">
+<!-- Interactive Chart -->
+<div class="lg:col-span-3 glass-panel p-6 min-h-[350px] flex flex-col relative">
+<div class="panel-deco-tr"></div>
+<div class="panel-deco-bl"></div>
+<div class="panel-deco-line"></div>
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline-md text-headline-md uppercase text-primary flex items-center gap-2">
+<span class="material-symbols-outlined">analytics</span>
+                    Total Interações
+                </h3>
+<div class="flex gap-2">
+<button class="px-3 py-1 font-data-label text-data-label uppercase border border-primary/30 text-primary hover:bg-primary/20 transition-all">24H</button>
+<button class="px-3 py-1 font-data-label text-data-label uppercase border border-primary text-primary-container bg-primary/10">1W</button>
+</div>
+</div>
+<div class="flex-grow relative bg-surface-container-lowest/50 border border-primary/10 p-4 overflow-hidden">
+<div class="absolute inset-0 grid-bg opacity-30"></div>
+<!-- Decorative axes -->
+<div class="absolute left-4 top-4 bottom-4 w-px bg-primary/20 flex flex-col justify-between items-end pr-2 py-2">
+<span class="font-data-label text-[8px] text-primary/40">100%</span>
+<span class="font-data-label text-[8px] text-primary/40">50%</span>
+<span class="font-data-label text-[8px] text-primary/40">0%</span>
+</div>
+<div class="absolute left-4 right-4 bottom-4 h-px bg-primary/20 flex justify-between items-start pt-2 px-2">
+<span class="font-data-label text-[8px] text-primary/40">T-24H</span>
+<span class="font-data-label text-[8px] text-primary/40">T-12H</span>
+<span class="font-data-label text-[8px] text-primary/40">NOW</span>
+</div>
+<!-- Floating Coordinates -->
+<div class="absolute top-6 right-6 font-data-label text-[10px] text-primary/50 flex flex-col items-end">
+<span>LOC: [SEC-7A]</span>
+<span>STREAM: ENCRYPTED</span>
+</div>
+<svg class="w-full h-full relative z-10 pl-8 pb-8" preserveaspectratio="none" viewbox="0 0 1000 200">
+<defs>
+<lineargradient id="chartGradient" x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stop-color="#ffb06e" stop-opacity="0.4"></stop><stop offset="50%" stop-color="#00d2ff" stop-opacity="0.2"></stop><stop offset="100%" stop-color="transparent"></stop></lineargradient>
+</defs>
+<!-- Grid lines -->
+<line stroke="rgba(0,210,255,0.1)" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="1000" y1="50" y2="50"></line>
+<line stroke="rgba(0,210,255,0.1)" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="1000" y1="100" y2="100"></line>
+<line stroke="rgba(0,210,255,0.1)" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="1000" y1="150" y2="150"></line>
+<path d="M0,180 Q50,150 100,160 T200,100 T300,120 T400,60 T500,80 T600,40 T700,90 T800,30 T900,50 L1000,20 L1000,200 L0,200 Z" fill="url(#chartGradient)"></path>
+<path class="drop-shadow-[0_0_5px_#00d2ff]" d="M0,180 Q50,150 100,160 T200,100 T300,120 T400,60 T500,80 T600,40 T700,90 T800,30 T900,50 L1000,20" fill="none" stroke="#00d2ff" stroke-width="3"></path>
+</svg>
+<div class="absolute top-10 left-[40%] group cursor-pointer z-20">
+<div class="w-3 h-3 bg-primary-container rounded-full shadow-[0_0_10px_#00d2ff] animate-ping drop-shadow-[0_0_12px_#00d2ff]"></div>
+<div class="hidden group-hover:block absolute -top-12 -left-12 bg-surface border border-primary p-2 w-32 shadow-xl backdrop-blur-md">
+<p class="font-data-label text-[10px] uppercase text-primary">Peak Load</p>
+<p class="font-data-value text-data-value text-white">4.2M Req/s</p>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-4 mt-4 pt-4 border-t border-primary/10">
+<div class="text-center">
+<p class="font-data-label text-[10px] uppercase text-on-surface-variant">Sessions</p>
+<p class="font-data-value text-primary">12,842</p>
+</div>
+<div class="text-center">
+<p class="font-data-label text-[10px] uppercase text-on-surface-variant">Data Sent</p>
+<p class="font-data-value text-primary">4.2 TB</p>
+</div>
+<div class="text-center">
+<p class="font-data-label text-[10px] uppercase text-on-surface-variant">Avg Duration</p>
+<p class="font-data-value text-primary">00:42:12</p>
+</div>
+<div class="text-center">
+<p class="font-data-label text-[10px] uppercase text-on-surface-variant">Error Rate</p>
+<p class="font-data-value text-error">0.003%</p>
+</div>
+</div>
+</div>
+<!-- Uptime Counters -->
+<div class="flex flex-col gap-gutter">
+<div class="glass-panel p-6 flex-grow flex flex-col justify-center relative">
+<div class="panel-deco-tr"></div>
+<div class="panel-deco-bl"></div>
+<h3 class="font-data-label text-data-label uppercase text-primary/60 mb-2">Total Uptime</h3>
+<div class="font-display-lg text-headline-md text-primary glow-text tracking-tighter">
+<span id="days">342</span>d <span id="hours">12</span>h <span id="mins">45</span>m
+                </div>
+<div class="flex items-center gap-2 mt-4 text-primary-container">
+<span class="material-symbols-outlined text-sm">history</span>
+<span class="font-data-label text-[10px] uppercase">Record 99.999%</span>
+</div>
+</div>
+<div class="glass-panel p-6 flex-grow flex flex-col justify-center border-l-4 border-l-primary-container relative">
+<div class="panel-deco-tr"></div>
+<div class="panel-deco-bl"></div>
+<h3 class="font-data-label text-data-label uppercase text-primary/60 mb-2">Session Counter</h3>
+<div class="font-display-lg text-headline-md text-on-surface glow-text font-data-value">
+                    14,290,123
+                </div>
+<p class="font-data-label text-[10px] text-on-surface-variant uppercase mt-2">Active Thread Pools: 412</p>
+</div>
+</div>
+</section>
+<!-- BOTTOM ROW: Tools & Terminal -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter relative z-10">
+<div class="glass-panel p-6 relative">
+<div class="panel-deco-tr"></div>
+<div class="panel-deco-bl"></div>
+<div class="panel-deco-line"></div>
+<div class="absolute top-2 right-4 flex gap-4 text-right">
+<span class="font-data-label text-[8px] text-primary/60">VÁCUO QUÂNTICO: ESTÁVEL</span>
+<span class="font-data-label text-[8px] text-primary/60">INTEGRIDADE DO REATOR: 99.8%</span>
+</div>
+<h3 class="font-headline-md text-headline-md uppercase text-primary mb-6 flex items-center gap-2 mt-4">
+<span class="material-symbols-outlined">construction</span>
+                Ferramentas Mais Utilizadas
+            </h3>
+<div class="space-y-4">
+<div class="flex items-center justify-between p-3 bg-primary/5 border border-primary/10 hover:bg-primary/10 transition-colors cursor-crosshair">
+<div class="flex items-center gap-4">
+<span class="font-data-label text-primary/40">01</span>
+<span class="material-symbols-outlined text-primary-container">smart_toy</span>
+<span class="font-data-value text-data-value uppercase">Auto-Code Refactor</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-data-value text-primary">82%</span>
+<div class="w-24 h-1 bg-surface-variant rounded-full mt-1">
+<div class="bg-primary-container h-full w-[82%]"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 bg-primary/5 border border-primary/10 hover:bg-primary/10 transition-colors cursor-crosshair">
+<div class="flex items-center gap-4">
+<span class="font-data-label text-primary/40">02</span>
+<span class="material-symbols-outlined text-primary-container">shield_lock</span>
+<span class="font-data-value text-data-value uppercase">Kernel Integrity</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-data-value text-primary">64%</span>
+<div class="w-24 h-1 bg-surface-variant rounded-full mt-1">
+<div class="bg-primary-container h-full w-[64%]"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 bg-primary/5 border border-primary/10 hover:bg-primary/10 transition-colors cursor-crosshair">
+<div class="flex items-center gap-4">
+<span class="font-data-label text-primary/40">03</span>
+<span class="material-symbols-outlined text-primary-container">language</span>
+<span class="font-data-value text-data-value uppercase">Hyper-Router</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-data-value text-primary">47%</span>
+<div class="w-24 h-1 bg-surface-variant rounded-full mt-1">
+<div class="bg-primary-container h-full w-[47%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-panel bg-black/60 border border-primary/30 p-4 font-data-label text-[12px] flex flex-col h-[300px] relative">
+<div class="panel-deco-tr"></div>
+<div class="panel-deco-bl"></div>
+<div class="flex items-center justify-between border-b border-primary/20 pb-2 mb-4">
+<span class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-sm">terminal</span>
+                    LIVE_TELEMETRY_STREAM.log
+                </span>
+<span class="text-on-surface-variant">TTY 01 // PID 4921</span>
+</div>
+<div class="flex-grow overflow-y-auto space-y-1 text-primary-container/80" id="log-terminal">
+<p><span class="text-primary/40">[09:42:01]</span> <span class="text-secondary">INFO:</span> Initializing telemetry hooks...</p>
+<p><span class="text-primary/40">[09:42:04]</span> <span class="text-secondary">INFO:</span> Connection established to Gemini-Ultra-4.0</p>
+<p><span class="text-primary/40">[09:42:05]</span> <span class="text-secondary">INFO:</span> Memory optimization cycle complete.</p>
+<p><span class="text-primary/40">[09:42:10]</span> <span class="text-error">WARN:</span> Node-22 latency spike detected (210ms).</p>
+<p><span class="text-primary/40">[09:42:11]</span> <span class="text-primary">EXEC:</span> Rerouting traffic through Node-25...</p>
+<p><span class="text-primary/40">[09:42:12]</span> <span class="text-secondary">INFO:</span> Nominal state restored.</p>
+</div>
+<div class="mt-2 text-primary">
+<span class="text-primary">&gt;</span> system_monitor --realtime <span class="terminal-cursor"></span>
+</div>
+</div>
+</section>
+</main>
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-safe h-20 bg-surface/10 backdrop-blur-xl border-t border-primary/20 rounded-t-xl shadow-[0_-5px_20px_rgba(0,210,255,0.15)]">
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 pt-2 hover:text-primary">
+<span class="material-symbols-outlined">shield_with_heart</span>
+<span class="font-data-label text-[10px] uppercase">Integridade</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 pt-2 hover:text-primary">
+<span class="material-symbols-outlined">database</span>
+<span class="font-data-label text-[10px] uppercase">Memória</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/60 pt-2 hover:text-primary">
+<span class="material-symbols-outlined">notifications_active</span>
+<span class="font-data-label text-[10px] uppercase">Lembretes</span>
+</div>
+<div class="flex flex-col items-center justify-center text-primary-container border-t-2 border-primary-container bg-gradient-to-t from-primary/10 to-transparent pt-2 scale-110">
+<span class="material-symbols-outlined">speed</span>
+<span class="font-data-label text-[10px] uppercase">Desempenho</span>
+</div>
+</nav>
+<script>
+    // Global data variables for cross-reactivity
+    let currentCpuLoad = 34.8;
+    let currentLatency = 142;
+
+    // Fluid Neural Core 3D Scene Initialization (ANIMATION_18)
+    (function() {
+        const container = document.getElementById('threejs-container-ANIMATION_14');
+        const devicePixelRatio = window.devicePixelRatio || 1;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+        camera.position.z = 6;
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const primaryColor = new THREE.Color(0x00d2ff);
+        const secondaryColor = new THREE.Color(0x0077ff);
+
+        const coreGroup = new THREE.Group();
+        scene.add(coreGroup);
+
+        const innerGeo = new THREE.SphereGeometry(1, 64, 64);
+        const innerMat = new THREE.MeshPhongMaterial({
+            color: primaryColor,
+            emissive: primaryColor,
+            emissiveIntensity: 2,
+            transparent: true,
+            opacity: 0.85,
+        });
+        const innerSphere = new THREE.Mesh(innerGeo, innerMat);
+        coreGroup.add(innerSphere);
+
+        const createShell = (radius, detail, opacity, baseSpeed) => {
+            const geo = new THREE.IcosahedronGeometry(radius, detail);
+            const mat = new THREE.MeshBasicMaterial({
+                color: secondaryColor,
+                wireframe: true,
+                transparent: true,
+                opacity: opacity,
+            });
+            const shell = new THREE.Mesh(geo, mat);
+            shell.userData.baseSpeed = baseSpeed;
+            return shell;
+        };
+
+        const shells = [
+            createShell(1.6, 2, 0.4, 0.004),
+            createShell(1.9, 3, 0.2, -0.002),
+            createShell(2.2, 1, 0.1, 0.006)
+        ];
+        shells.forEach(shell => coreGroup.add(shell));
+
+        const particleGeo = new THREE.BufferGeometry();
+        const particleCount = 1000;
+        const posArray = new Float32Array(particleCount * 3);
+        for(let i=0; i < particleCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 10;
+        }
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particleMat = new THREE.PointsMaterial({
+            size: 0.015,
+            color: primaryColor,
+            transparent: true,
+            opacity: 0.4
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        scene.add(particles);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+        const pointLight = new THREE.PointLight(primaryColor, 2, 15);
+        pointLight.position.set(2, 2, 2);
+        scene.add(pointLight);
+
+        let time = 0;
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            const rect = container.getBoundingClientRect();
+            if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                mouseX = (e.clientX - (rect.left + width / 2)) / 50;
+                mouseY = (e.clientY - (rect.top + height / 2)) / 50;
+            }
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.015;
+
+            // React to telemetry data
+            const activityFactor = (currentCpuLoad / 100) + (currentLatency / 500);
+            const dynamicSpeed = 0.015 + (activityFactor * 0.02);
+
+            targetX += (mouseX - targetX) * 0.05;
+            targetY += (mouseY - targetY) * 0.05;
+            coreGroup.rotation.y = targetX * 0.5;
+            coreGroup.rotation.x = -targetY * 0.5;
+
+            const breath = Math.sin(time * 0.8) * 0.05 + 1.0;
+            const jitter = Math.sin(time * 10) * (activityFactor * 0.05);
+            const scale = breath + jitter;
+            innerSphere.scale.lerp(new THREE.Vector3(scale, scale, scale), 0.1);
+            
+            innerMat.emissiveIntensity = 1.5 + Math.sin(time * 4) * (0.5 + activityFactor);
+
+            shells.forEach(shell => {
+                const rotationMult = 1 + activityFactor * 2;
+                shell.rotation.x += shell.userData.baseSpeed * rotationMult;
+                shell.rotation.y += shell.userData.baseSpeed * 1.2 * rotationMult;
+            });
+
+            coreGroup.position.y = Math.sin(time * 0.7) * 0.15;
+            particles.rotation.y -= 0.0005 * (1 + activityFactor);
+            particles.rotation.x += 0.0002;
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            renderer.setSize(w, h);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+        });
+
+        animate();
+    })();
+
+    // Terminal Logging Logic
+    const terminal = document.getElementById('log-terminal');
+    const logs = [
+        "INFO: Scraping neural buffers...",
+        "EXEC: Garbage collection on Heap-09 started.",
+        "INFO: API request validated (Auth token correct).",
+        "WARN: Cooling fan #02 at 80% capacity.",
+        "INFO: Telemetry packet synced with central server.",
+        "EXEC: AI model weight redistribution complete.",
+        "INFO: JARVIS kernel version 2.4.1 heartbeat received."
+    ];
+
+    setInterval(() => {
+        const time = new Date().toLocaleTimeString('pt-BR', { hour12: false });
+        const log = logs[Math.floor(Math.random() * logs.length)];
+        const color = log.includes('WARN') ? 'text-error' : (log.includes('EXEC') ? 'text-primary' : 'text-secondary');
+        
+        const p = document.createElement('p');
+        p.innerHTML = `<span class="text-primary/40">[${time}]</span> <span class="${color}">${log.split(':')[0]}:</span>${log.split(':')[1]}`;
+        terminal.appendChild(p);
+        
+        if (terminal.children.length > 20) {
+            terminal.removeChild(terminal.firstChild);
+        }
+        terminal.scrollTop = terminal.scrollHeight;
+    }, 3000);
+
+    // Live Counter and Telemetry Update Logic
+    let sessionCount = 14290123;
+    setInterval(() => {
+        sessionCount += Math.floor(Math.random() * 5);
+        const counterEl = document.querySelector('.font-display-lg.font-data-value');
+        if(counterEl) counterEl.textContent = sessionCount.toLocaleString('pt-BR');
+
+        // Update global telemetry for 3D Core reaction
+        currentCpuLoad = 30 + Math.random() * 15;
+        currentLatency = 130 + Math.random() * 30;
+
+        // Update UI visuals
+        const cpuText = document.getElementById('cpu-val');
+        if(cpuText) cpuText.textContent = `${currentCpuLoad.toFixed(1)}%`;
+        
+        const latencyText = document.getElementById('latency-val');
+        if(latencyText) latencyText.textContent = Math.round(currentLatency);
+
+        const syncBar = document.getElementById('core-sync-bar');
+        if(syncBar) syncBar.style.width = `${Math.min(100, currentCpuLoad * 1.5)}%`;
+    }, 800);
+</script>
+</body></html>

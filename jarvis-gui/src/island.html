@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Jarvis Dynamic Island</title>
+  <style>
+    :root {
+      --accent: #ff5a4f;
+      --accent-glow: rgba(255, 90, 79, 0.28);
+      --accent-border: rgba(255, 90, 79, 0.42);
+      --accent-border-hover: rgba(255, 90, 79, 0.78);
+      --accent-pill-bg: rgba(255, 90, 79, 0.16);
+      --accent-2: #ff9f43;
+      --bg-glass: rgba(18, 12, 12, 0.92);
+      --bg-panel: rgba(29, 20, 20, 0.85);
+      --glass-blur: 18px;
+      --radius-custom: 18px;
+      --font-custom: "Sora", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      overflow: hidden;
+      font-family: var(--font-custom);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 2px;
+    }
+
+    body.no-anim *, body.no-anim *::before, body.no-anim *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    /* ── CONTAINER DA ILHA ────────────────────────────────────────── */
+    .island {
+      width: 320px;
+      height: 42px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+      border: 1px solid var(--accent-border);
+      border-radius: 9999px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75), 0 0 14px var(--accent-glow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 14px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      /* Animação suave a 60fps sem alterar tamanho de janela no OS */
+      transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  height 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-radius 0.22s ease,
+                  border-color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+
+    .island.expanded {
+      width: 446px;
+      height: 78px;
+      border-radius: var(--radius-custom);
+      border-color: var(--accent-border-hover);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85), 0 0 22px var(--accent-glow);
+      padding: 8px 16px;
+    }
+
+    /* ── BARRA SUPERIOR / COMPACTA ────────────────────────────────── */
+    .compact-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    /* ── ESQUERDA: ARC CORE / STATUS ───────────────────────────────── */
+    .core-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .core-media-avatar {
+      position: relative;
+      width: 28px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .mascot-avatar {
+      width: 28px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 0; left: 0;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.65));
+      cursor: pointer;
+    }
+
+    .island.expanded .mascot-avatar,
+    .island:hover .mascot-avatar {
+      transform: scale(1.15) translateY(-1px);
+    }
+
+    .mascot-avatar svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: 0.85; filter: drop-shadow(0 0 2px var(--accent)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 7px var(--accent)) drop-shadow(0 0 12px var(--accent)); }
+    }
+    .led-pulsing { animation: ledPulse 1.8s ease-in-out infinite; }
+
+    @keyframes mouthTalk {
+      0%, 100% { transform: scaleY(0.4) scaleX(0.85); }
+      50% { transform: scaleY(1.3) scaleX(1.1); }
+    }
+    .talking-mouth {
+      transform-origin: center;
+      animation: mouthTalk 0.22s ease-in-out infinite alternate;
+    }
+
+    @keyframes wavePulse {
+      0% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.85; }
+      100% { opacity: 0; transform: scale(1.35); }
+    }
+    .wave-anim {
+      transform-origin: 155px 15px;
+      animation: wavePulse 1.2s ease-out infinite;
+    }
+
+    @keyframes zFloat {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+      50% { opacity: 0.9; }
+      100% { opacity: 0; transform: translate(12px, -18px) scale(1.15); }
+    }
+    .zzz-1 { animation: zFloat 2.2s ease-out infinite; }
+    .zzz-2 { animation: zFloat 2.2s ease-out 0.7s infinite; }
+    .zzz-3 { animation: zFloat 2.2s ease-out 1.4s infinite; }
+
+    @keyframes eyeBlink {
+      0%, 93%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.12); }
+    }
+    .natural-blink {
+      transform-origin: center;
+      animation: eyeBlink 4.5s ease-in-out infinite;
+    }
+
+    .arc-reactor {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+      box-shadow: 0 0 8px var(--accent);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 2px; left: 3px;
+      transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .arc-reactor::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 6px #FFFFFF, 0 0 10px var(--accent);
+      animation: core-pulse 2s infinite ease-in-out;
+    }
+
+    .album-cover {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid var(--accent-border);
+      position: absolute;
+      top: 0; left: 0;
+      object-fit: cover;
+      display: none;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    @keyframes core-pulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Estados dinâmicos de fala e audição do Jarvis */
+    .status-listening .arc-reactor {
+      border-color: #00FF88 !important;
+      background: radial-gradient(circle, #00FF88 0%, rgba(0, 255, 136, 0.25) 70%) !important;
+      box-shadow: 0 0 12px #00FF88 !important;
+    }
+    .status-listening .arc-reactor::after {
+      background: #FFFFFF !important;
+      box-shadow: 0 0 6px #FFFFFF, 0 0 12px #00FF88 !important;
+      animation: core-pulse 0.8s infinite ease-in-out;
+    }
+
+    .status-thinking .arc-reactor {
+      border-color: var(--accent-2) !important;
+      background: radial-gradient(circle, var(--accent-2) 0%, transparent 70%) !important;
+      box-shadow: 0 0 12px var(--accent-2) !important;
+    }
+    .status-thinking .arc-reactor::after {
+      background: #FFFFFF !important;
+      box-shadow: 0 0 6px #FFFFFF, 0 0 12px var(--accent-2) !important;
+      animation: core-pulse 0.5s infinite ease-in-out;
+    }
+
+    .status-speaking .arc-reactor {
+      border-color: #FFD700 !important;
+      background: radial-gradient(circle, #FFD700 0%, rgba(255, 215, 0, 0.25) 70%) !important;
+      box-shadow: 0 0 12px #FFD700 !important;
+    }
+
+    /* ── TEXTOS ───────────────────────────────────────────────────── */
+    .info-group {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .main-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 165px;
+    }
+
+    .status-pill {
+      font-size: 8.5px;
+      font-family: Consolas, monospace;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent-pill-bg);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .sub-text {
+      font-size: 10px;
+      color: rgba(220, 235, 255, 0.72);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 180px;
+    }
+
+    /* ── DIREITA: VISUALIZER / AÇÕES ─────────────────────────────── */
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .visualizer {
+      display: flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 15px;
+      padding-right: 2px;
+    }
+
+    .bar {
+      width: 2.5px;
+      background: var(--accent);
+      border-radius: 2px;
+      height: 4px;
+      transition: height 0.15s ease, background 0.2s ease;
+    }
+
+    .bar-animating .bar:nth-child(1) { animation: wave 1.1s ease-in-out infinite; }
+    .bar-animating .bar:nth-child(2) { animation: wave 0.8s ease-in-out infinite 0.2s; }
+    .bar-animating .bar:nth-child(3) { animation: wave 1.3s ease-in-out infinite 0.4s; }
+    .bar-animating .bar:nth-child(4) { animation: wave 0.9s ease-in-out infinite 0.1s; }
+
+    @keyframes wave {
+      0%, 100% { height: 4px; }
+      50% { height: 15px; }
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: rgba(220, 235, 255, 0.75);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      transition: all 0.16s ease;
+    }
+
+    .btn-icon:hover {
+      color: #FFFFFF;
+      background: var(--accent-pill-bg);
+    }
+
+    .btn-icon:active {
+      transform: scale(0.9);
+    }
+
+    .btn-icon svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    /* ── LINHA EXPANDIDA (BOTTOM) ─────────────────────────────────── */
+    .expanded-content {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid var(--accent-border);
+      margin-top: 2px;
+      animation: fadeIn 0.16s ease forwards;
+    }
+
+    .island.expanded .expanded-content {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .metrics {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10.5px;
+      font-family: Consolas, monospace;
+      color: rgba(220, 235, 255, 0.85);
+    }
+
+    .metric-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .metric-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: background 0.2s ease;
+    }
+
+    .media-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .media-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-border);
+      background: var(--bg-panel);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      outline: none;
+    }
+
+    .media-btn:hover {
+      background: var(--accent);
+      color: #000000;
+      transform: scale(1.08);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .media-btn:active {
+      transform: scale(0.92);
+    }
+
+    .media-btn svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="island" class="island" title="Clique para restaurar o Jarvis">
+    <!-- Barra Compacta -->
+    <div class="compact-bar">
+      <!-- Arc Core / Avatar + Informações -->
+      <div class="core-wrapper">
+        <div class="core-media-avatar">
+          <!-- Mascote J.A.R.V.I.S Interativo -->
+          <div class="mascot-avatar" id="mascot-avatar" title="J.A.R.V.I.S">
+            <svg id="mascot-svg" viewBox="0 0 200 180">
+              <defs>
+                <filter id="m-glow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="3" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <linearGradient id="m-glass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+                  <stop offset="35%" stop-color="#ffffff" stop-opacity="0.04"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Ondas sonoras de antena (Ouvindo) -->
+              <g id="m-waves" style="display: none;">
+                <circle cx="155" cy="15" r="14" fill="none" stroke="#ff2a55" stroke-width="2.5" class="wave-anim" />
+                <circle cx="155" cy="15" r="22" fill="none" stroke="#ff2a55" stroke-width="1.8" class="wave-anim" style="animation-delay: 0.35s" />
+              </g>
+
+              <!-- Haste da Antena -->
+              <path d="M 128 42 L 155 15" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+              
+              <!-- LED da Antena -->
+              <circle id="m-led" cx="155" cy="15" r="8" fill="var(--accent)" class="led-pulsing" filter="url(#m-glow)" />
+
+              <!-- Efeito Zzz (Dormindo) -->
+              <g id="m-zzz" style="display: none;">
+                <text x="165" y="10" fill="var(--accent)" font-family="monospace" font-weight="bold" font-size="12" class="zzz-1">z</text>
+                <text x="175" y="0" fill="var(--accent)" font-family="monospace" font-weight="bold" font-size="15" class="zzz-2">Z</text>
+                <text x="186" y="-12" fill="var(--accent)" font-family="monospace" font-weight="bold" font-size="18" class="zzz-3">Z</text>
+              </g>
+
+              <!-- Aletas laterais -->
+              <rect x="14" y="80" width="10" height="30" rx="5" fill="#ffffff" opacity="0.9" />
+              <rect x="176" y="80" width="10" height="30" rx="5" fill="#ffffff" opacity="0.9" />
+
+              <!-- Capacete Branco com contorno neon -->
+              <rect x="22" y="32" width="156" height="126" rx="46" fill="#ffffff" stroke="var(--accent)" stroke-width="2.5" />
+
+              <!-- Visor Preto OLED Profundo -->
+              <rect x="34" y="44" width="132" height="102" rx="36" fill="#000000" />
+              
+              <!-- Reflexo de Vidro -->
+              <path d="M 36 68 C 36 50, 50 46, 70 46 L 150 46 C 160 46, 164 50, 164 56 C 140 60, 60 74, 36 102 Z" fill="url(#m-glass)" pointer-events="none" />
+
+              <!-- Bochechas Rosadas -->
+              <g id="m-blush" style="display: none;">
+                <ellipse cx="54" cy="112" rx="8" ry="4.5" fill="#ff4d79" opacity="0.75" />
+                <ellipse cx="146" cy="112" rx="8" ry="4.5" fill="#ff4d79" opacity="0.75" />
+              </g>
+
+              <!-- Rosto Dinâmico com Piscar Natural -->
+              <g id="m-face">
+                <g class="natural-blink">
+                  <ellipse cx="74" cy="94" rx="13" ry="15" fill="var(--accent)" filter="url(#m-glow)" />
+                  <ellipse cx="126" cy="94" rx="13" ry="15" fill="var(--accent)" filter="url(#m-glow)" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="arc-reactor" id="arc-reactor"></div>
+          <img class="album-cover" id="album-cover" alt="Capa" />
+        </div>
+        <div class="info-group">
+          <div class="title-row">
+            <span class="main-title" id="island-title">JARVIS</span>
+            <span class="status-pill" id="island-pill" style="color: rgba(220,235,255,.5);">CONECTANDO</span>
+          </div>
+          <span class="sub-text" id="island-sub">Conectando ao Jarvis...</span>
+        </div>
+      </div>
+
+      <!-- Equalizer + Ações -->
+      <div class="action-group">
+        <div class="visualizer bar-animating" id="visualizer">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+
+        <!-- Botão Restaurar -->
+        <button class="btn-icon" id="btn-restore" title="Restaurar Jarvis">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 4h6v2H6v4H4V4zm14 0h-6v2h4v4h2V4zM4 20h6v-2H6v-4H4v6zm16-6h-2v4h-4v2h6v-6z"/>
+          </svg>
+        </button>
+
+        <!-- Botão Ocultar Ilha -->
+        <button class="btn-icon" id="btn-close" title="Ocultar Ilha">
+          <svg viewBox="0 0 24 24">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra Expandida (Hover) -->
+    <div class="expanded-content" id="expanded-row">
+      <!-- Métricas -->
+      <div class="metrics">
+        <div class="metric-badge">
+          <span class="metric-dot"></span>
+          <span>CPU: <strong id="metric-cpu" style="color: #FFF;">0%</strong></span>
+        </div>
+        <div class="metric-badge">
+          <span class="metric-dot" style="background: #00FF88;"></span>
+          <span>RAM: <strong id="metric-ram" style="color: #FFF;">0%</strong></span>
+        </div>
+      </div>
+
+      <!-- Controles de Mídia / Spotify -->
+      <div class="media-controls">
+        <button class="media-btn" id="btn-prev" title="Anterior">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="media-btn" id="btn-play" title="Play/Pause">
+          <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="media-btn" id="btn-next" title="Próxima">
+          <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // URL/token vêm do preload (processo principal) e podem ser atualizados pelo evento 'island:state-update'.
+    let API = (window.jarvis?.getApiUrl?.() || 'http://127.0.0.1:8002');
+    let API_TOKEN = (window.jarvis?.getApiToken?.() || '');
+    
+    // Temas do Jarvis
+    const THEMES = {
+      arc:       { name: 'Arc reactor', accent: '#38e1ff', accent2: '#8b5cf6', bg: '#0a1226', bg2: '#101b38' },
+      stark:     { name: 'Stark',       accent: '#ffc24b', accent2: '#ff4d5e', bg: '#160c10', bg2: '#22121a' },
+      vibranium: { name: 'Vibranium',   accent: '#b69cff', accent2: '#e2e8ff', bg: '#0d0b1d', bg2: '#16132c' },
+      ultron:    { name: 'Ultron',      accent: '#ff5a4f', accent2: '#ff9f43', bg: '#120c0c', bg2: '#1d1414' },
+      aurora:    { name: 'Aurora',      accent: '#3ee6a8', accent2: '#38b6ff', bg: '#071419', bg2: '#0c2027' },
+      mono:      { name: 'Grafite',     accent: '#e6edf7', accent2: '#8ea3c7', bg: '#0e1116', bg2: '#161a21' },
+    };
+
+    function hexToRgba(hex, alpha = 1) {
+      if (!hex || typeof hex !== 'string') return `rgba(255, 90, 79, ${alpha})`;
+      let clean = hex.replace('#', '').trim();
+      if (clean.length === 3) clean = clean.split('').map(c => c + c).join('');
+      const num = parseInt(clean, 16);
+      if (isNaN(num)) return `rgba(255, 90, 79, ${alpha})`;
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyUITheme(ui) {
+      if (!ui) return;
+      const t = THEMES[ui.theme] || THEMES.ultron;
+      const custom = ui.theme === 'custom';
+      const accent = custom && ui.accent && ui.accent !== '#000000' ? ui.accent : t.accent;
+      const accent2 = custom && ui.accent2 ? ui.accent2 : t.accent2;
+      const base = custom ? THEMES.arc : t;
+
+      const opacity = Number.isFinite(Number(ui.glass_opacity))
+        ? Math.min(1, Math.max(0.15, Number(ui.glass_opacity)))
+        : 0.92;
+      const root = document.documentElement;
+      root.style.setProperty('--accent', accent);
+      root.style.setProperty('--accent-glow', hexToRgba(accent, 0.28));
+      root.style.setProperty('--accent-border', hexToRgba(accent, 0.42));
+      root.style.setProperty('--accent-border-hover', hexToRgba(accent, 0.78));
+      root.style.setProperty('--accent-pill-bg', hexToRgba(accent, 0.16));
+      root.style.setProperty('--accent-2', accent2);
+      root.style.setProperty('--bg-glass', hexToRgba(base.bg, opacity));
+      root.style.setProperty('--bg-panel', hexToRgba(base.bg2, 0.85));
+      root.style.setProperty('--glass-blur', (ui.glass_blur ?? 18) + 'px');
+      root.style.setProperty('--radius-custom', (ui.radius ?? 18) + 'px');
+      root.style.setProperty('--font-custom', `"${ui.font || 'Sora'}", "Segoe UI", sans-serif`);
+
+      if (ui.animations === false) {
+        document.body.classList.add('no-anim');
+      } else {
+        document.body.classList.remove('no-anim');
+      }
+    }
+
+    // Carrega tema inicial
+    if (window.jarvis?.getUiSettings) {
+      applyUITheme(window.jarvis.getUiSettings());
+    }
+
+    function getHeaders() {
+      const headers = { 'Content-Type': 'application/json' };
+      if (API_TOKEN) headers['X-Jarvis-Token'] = API_TOKEN;
+      return headers;
+    }
+
+    // Toda requisição tem prazo. Sem isso, uma chamada lenta da API (ex.: Spotify
+    // consultando a nuvem) deixava `polling` preso em true e a ilha congelava.
+    const REQUEST_TIMEOUT_MS = 6000;
+    async function apiFetch(path, options = {}) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      try {
+        return await fetch(`${API}${path}`, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const island = document.getElementById('island');
+    const islandTitle = document.getElementById('island-title');
+    const islandPill = document.getElementById('island-pill');
+    const islandSub = document.getElementById('island-sub');
+    const visualizer = document.getElementById('visualizer');
+    const metricCpu = document.getElementById('metric-cpu');
+    const metricRam = document.getElementById('metric-ram');
+    const btnRestore = document.getElementById('btn-restore');
+    const btnClose = document.getElementById('btn-close');
+    const btnPlay = document.getElementById('btn-play');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const iconPlay = document.getElementById('icon-play');
+    const albumCover = document.getElementById('album-cover');
+    const arcReactor = document.getElementById('arc-reactor');
+    const mascotAvatar = document.getElementById('mascot-avatar');
+    const mascotFace = document.getElementById('m-face');
+    const mascotLed = document.getElementById('m-led');
+    const mascotWaves = document.getElementById('m-waves');
+    const mascotBlush = document.getElementById('m-blush');
+    const mascotZzz = document.getElementById('m-zzz');
+
+    let isExpanded = false;
+    let spotifyPlaying = false;
+    let agentStatus = 'offline';
+    let pollTimer = null;
+    let consecutiveFailures = 0;
+    let currentMascotExpr = 'repouso';
+    let isDictating = false;
+    let isDictationProcessing = false;
+    let dictRecorder = null;
+    let dictChunks = [];
+    let dictStream = null;
+    let dictTimer = null;
+    let dictSeconds = 0;
+    let dictStarting = false;
+    let dictCancelled = false;
+    const isAgentBusy = () => ['listening', 'thinking', 'speaking', 'initializing'].includes(agentStatus);
+
+    // ── Controlador de Expressões do Mascote na Ilha ─────────────────────
+    function setMascotExpression(expr) {
+      currentMascotExpr = expr;
+      if (!mascotFace || !mascotLed) return;
+
+      if (mascotWaves) mascotWaves.style.display = (expr === 'ouvindo') ? 'inline' : 'none';
+      if (mascotBlush) mascotBlush.style.display = (expr === 'feliz' || expr === 'rindo' || expr === 'carinho') ? 'inline' : 'none';
+      if (mascotZzz) mascotZzz.style.display = (expr === 'dormindo' || expr === 'offline') ? 'inline' : 'none';
+
+      // Cor do LED da Antena
+      if (expr === 'ouvindo') {
+        mascotLed.style.fill = '#ff2a55';
+      } else if (expr === 'pensando') {
+        mascotLed.style.fill = 'var(--accent-2, #ffb84d)';
+      } else if (expr === 'falando') {
+        mascotLed.style.fill = '#00ff88';
+      } else if (expr === 'feliz' || expr === 'musica') {
+        mascotLed.style.fill = 'var(--accent, #00f2fe)';
+      } else if (expr === 'conseguiu') {
+        mascotLed.style.fill = '#ffd700';
+      } else if (expr === 'dormindo' || expr === 'offline') {
+        mascotLed.style.fill = '#4a5568';
+      } else {
+        mascotLed.style.fill = 'var(--accent, #00f2fe)';
+      }
+
+      // Renderização dinâmica do visor facial
+      let html = '';
+      if (expr === 'ouvindo') {
+        // Olhos arregalados e atentos com pupila reflexiva
+        html = `
+          <circle cx="74" cy="94" r="16" fill="var(--accent)" filter="url(#m-glow)" />
+          <circle cx="126" cy="94" r="16" fill="var(--accent)" filter="url(#m-glow)" />
+          <circle cx="77" cy="91" r="5" fill="#ffffff" />
+          <circle cx="129" cy="91" r="5" fill="#ffffff" />
+        `;
+      } else if (expr === 'pensando') {
+        // Olhos olhando para cima/lado processando instrução
+        html = `
+          <ellipse cx="80" cy="85" rx="14" ry="14" fill="var(--accent-2, var(--accent))" filter="url(#m-glow)" />
+          <ellipse cx="132" cy="85" rx="14" ry="14" fill="var(--accent-2, var(--accent))" filter="url(#m-glow)" />
+          <circle cx="83" cy="81" r="4.5" fill="#ffffff" />
+          <circle cx="135" cy="81" r="4.5" fill="#ffffff" />
+        `;
+      } else if (expr === 'falando') {
+        // Olhos expressivos com boca dinâmica modulando
+        html = `
+          <ellipse cx="74" cy="90" rx="13" ry="15" fill="var(--accent)" filter="url(#m-glow)" />
+          <ellipse cx="126" cy="90" rx="13" ry="15" fill="var(--accent)" filter="url(#m-glow)" />
+          <rect x="92" y="112" width="16" height="12" rx="6" fill="var(--accent)" class="talking-mouth" filter="url(#m-glow)" />
+        `;
+      } else if (expr === 'feliz' || expr === 'hover') {
+        // Olhinhos curvados sorridentes ^ ^
+        html = `
+          <path d="M 60 96 Q 74 76 88 96" stroke="var(--accent)" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#m-glow)" />
+          <path d="M 112 96 Q 126 76 140 96" stroke="var(--accent)" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#m-glow)" />
+        `;
+      } else if (expr === 'conseguiu') {
+        // Estrelas brilhantes nos olhos ao interagir / concluir tarefa
+        html = `
+          <g transform="translate(56, 76) scale(0.9)">
+            <polygon points="20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14" fill="#ffd700" filter="url(#m-glow)" />
+          </g>
+          <g transform="translate(108, 76) scale(0.9)">
+            <polygon points="20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14" fill="#ffd700" filter="url(#m-glow)" />
+          </g>
+        `;
+      } else if (expr === 'dormindo' || expr === 'offline') {
+        // Olhos fechados descansando em modo de espera
+        html = `
+          <line x1="60" y1="96" x2="88" y2="96" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round" opacity="0.6" />
+          <line x1="112" y1="96" x2="140" y2="96" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round" opacity="0.6" />
+        `;
+      } else if (expr === 'musica') {
+        // Curtindo música: olhinhos alegres e boquinha rindo
+        html = `
+          <path d="M 60 94 Q 74 76 88 94" stroke="#1DB954" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#m-glow)" />
+          <path d="M 112 94 Q 126 76 140 94" stroke="#1DB954" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#m-glow)" />
+          <path d="M 90 108 Q 100 126 110 108 Z" fill="#1DB954" filter="url(#m-glow)" />
+        `;
+      } else {
+        // Repouso natural com piscada periódica
+        html = `
+          <g class="natural-blink">
+            <ellipse cx="74" cy="94" rx="13" ry="15" fill="var(--accent)" filter="url(#m-glow)" />
+            <ellipse cx="126" cy="94" rx="13" ry="15" fill="var(--accent)" filter="url(#m-glow)" />
+          </g>
+        `;
+      }
+      mascotFace.innerHTML = html;
+    }
+
+    function syncMascotWithStatus() {
+      if (spotifyPlaying && !isAgentBusy() && agentStatus !== 'offline') {
+        setMascotExpression('musica');
+      } else if (agentStatus === 'listening') {
+        setMascotExpression('ouvindo');
+      } else if (agentStatus === 'thinking') {
+        setMascotExpression('pensando');
+      } else if (agentStatus === 'speaking') {
+        setMascotExpression('falando');
+      } else if (agentStatus === 'offline' || agentStatus === 'unknown') {
+        setMascotExpression('dormindo');
+      } else {
+        setMascotExpression('repouso');
+      }
+    }
+
+    // ── Resizing e Interação com o Mascote no Hover ──────────────────────
+    let hoverState = null;
+    function setHover(onIsland) {
+      if (onIsland === hoverState) return;
+      hoverState = onIsland;
+      window.jarvis?.setIslandHover(onIsland);
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      setHover(!!e.target.closest('#island'));
+    });
+
+    island.addEventListener('mouseenter', () => {
+      setHover(true);
+      isExpanded = true;
+      island.classList.add('expanded');
+      // Interação direta com o usuário: ao passar o mouse, o mascote retribui com um sorriso feliz!
+      if (!isAgentBusy() && agentStatus !== 'offline') {
+        setMascotExpression('feliz');
+      }
+    });
+
+    island.addEventListener('mouseleave', () => {
+      setHover(false);
+      isExpanded = false;
+      island.classList.remove('expanded');
+      // Restaura expressão conforme estado real
+      syncMascotWithStatus();
+    });
+
+    // ── Clique na ilha restaura o Jarvis com reação animada ─────────────
+    function triggerRestore() {
+      // Reação expressiva ao clique: estrelinhas de missão nos olhos e bounce elástico
+      setMascotExpression('conseguiu');
+      island.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        island.style.transform = 'scale(1.02)';
+        setTimeout(() => { island.style.transform = ''; }, 100);
+      }, 90);
+      setTimeout(() => {
+        window.jarvis?.restoreMain();
+      }, 180);
+    }
+
+    island.addEventListener('click', (e) => {
+      // Se clicou em botão de música ou no botão fechar (X), não restaura
+      if (e.target.closest('.media-btn') || e.target.closest('#btn-close')) {
+        return;
+      }
+      triggerRestore();
+    });
+
+    btnRestore.addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerRestore();
+    });
+
+    btnClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.jarvis?.closeIsland();
+    });
+
+    // ── Controles de Mídia Spotify ────────────────────────────────────────
+    async function sendSpotifyCommand(command) {
+      const wasPlaying = spotifyPlaying;
+      if (command === 'play_pause') {
+        spotifyPlaying = !spotifyPlaying;
+        setPlayIcon(spotifyPlaying);
+        visualizer.classList.toggle('bar-animating', spotifyPlaying || isAgentBusy());
+      }
+      try {
+        const res = await apiFetch('/api/spotify/control', {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify({ command })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setTimeout(updateSpotifyStatus, 400);
+      } catch (err) {
+        // desfaz o otimismo: sem isso a ilha mentia sobre o estado do player
+        spotifyPlaying = wasPlaying;
+        setPlayIcon(wasPlaying);
+        visualizer.classList.toggle('bar-animating', wasPlaying || isAgentBusy());
+        islandSub.textContent = 'Spotify indisponível';
+        console.warn('[Island] Falha comando spotify:', err.message);
+      }
+    }
+
+    function setPlayIcon(isPlaying) {
+      if (isPlaying) {
+        iconPlay.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+      } else {
+        iconPlay.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+    }
+
+    btnPlay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sendSpotifyCommand('play_pause');
+    });
+
+    btnPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sendSpotifyCommand('previous');
+    });
+
+    btnNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sendSpotifyCommand('next');
+    });
+
+    // ── Atualização de Dados e Tema via API ────────────────────────────────
+    function showOnline() {
+      islandPill.textContent = 'ONLINE';
+      islandPill.style.color = 'var(--accent)';
+      islandPill.style.borderColor = 'var(--accent-border)';
+      islandSub.textContent = 'Pronto para ouvir';
+      visualizer.classList.remove('bar-animating');
+    }
+
+    async function updateAgentStatus() {
+      if (isDictating || isDictationProcessing) return;
+      try {
+        const res = await apiFetch('/api/agent/status', { headers: getHeaders() });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        consecutiveFailures = 0;
+        if (isDictating || isDictationProcessing) return;   // o ditado começou durante a requisição
+        const status = data.process_running === false ? 'offline' : (data.status || 'idle');
+        agentStatus = status;
+        island.classList.remove('status-listening', 'status-thinking', 'status-speaking');
+
+        if (status === 'listening') {
+          island.classList.add('status-listening');
+          islandPill.textContent = 'OUVINDO';
+          islandPill.style.color = '#00FF88';
+          islandPill.style.borderColor = 'rgba(0, 255, 136, 0.4)';
+          islandSub.textContent = 'Pode falar';
+          visualizer.classList.add('bar-animating');
+        } else if (status === 'thinking') {
+          island.classList.add('status-thinking');
+          islandPill.textContent = 'PENSANDO';
+          islandPill.style.color = 'var(--accent-2)';
+          islandPill.style.borderColor = 'var(--accent-border)';
+          islandSub.textContent = 'Consultando Jarvis...';
+          visualizer.classList.add('bar-animating');
+        } else if (status === 'speaking') {
+          island.classList.add('status-speaking');
+          islandPill.textContent = 'FALANDO';
+          islandPill.style.color = '#FFD700';
+          islandPill.style.borderColor = 'rgba(255, 215, 0, 0.4)';
+          islandSub.textContent = 'Sintetizando resposta...';
+          visualizer.classList.add('bar-animating');
+        } else if (status === 'initializing') {
+          islandPill.textContent = 'INICIANDO';
+          islandPill.style.color = 'var(--accent-2)';
+          islandPill.style.borderColor = 'var(--accent-border)';
+          islandSub.textContent = 'Agente entrando na sala...';
+          visualizer.classList.remove('bar-animating');
+        } else if (status === 'offline') {
+          islandPill.textContent = 'OFFLINE';
+          islandPill.style.color = '#ff7b7b';
+          islandPill.style.borderColor = 'rgba(255, 123, 123, 0.45)';
+          islandSub.textContent = 'Agente de voz parado';
+          visualizer.classList.remove('bar-animating');
+        } else if (!spotifyPlaying) {   // com música, a pílula é do updateSpotifyStatus
+          showOnline();
+        }
+        if (!isExpanded || status === 'offline' || currentMascotExpr === 'dormindo') syncMascotWithStatus();
+      } catch (e) {
+        consecutiveFailures++;
+        if (isDictating || isDictationProcessing) return;
+        agentStatus = 'unknown';
+        islandPill.textContent = 'STANDBY';
+        islandPill.style.color = 'rgba(220, 235, 255, 0.5)';
+        islandPill.style.borderColor = 'var(--accent-border)';
+        islandSub.textContent = 'Aguardando Jarvis...';
+        visualizer.classList.remove('bar-animating');
+        if (!isExpanded) syncMascotWithStatus();
+      }
+    }
+
+    async function updateSpotifyStatus() {
+      try {
+        // Sem resposta do Spotify vale como "nada tocando": a pílula volta ao estado do agente.
+        const data = await apiFetch('/api/spotify/status', { headers: getHeaders() })
+          .then((res) => (res.ok ? res.json() : {}))
+          .catch(() => ({}));
+
+        if (data.is_playing && data.track) {
+          spotifyPlaying = true;
+          islandTitle.textContent = data.track;
+          setPlayIcon(true);
+          // O estado do agente tem prioridade na pílula: música não sobrescreve
+          // "Ouvindo/Pensando/Falando" nem esconde que o agente de voz está parado.
+          if (!isAgentBusy() && !isDictating && !isDictationProcessing && agentStatus !== 'offline') {
+            islandSub.textContent = `${data.artist || 'Spotify'} • Tocando`;
+            islandPill.textContent = 'MÚSICA';
+            islandPill.style.color = '#1DB954';
+            islandPill.style.borderColor = 'rgba(29, 185, 84, 0.4)';
+            visualizer.classList.add('bar-animating');
+          }
+          if (!isExpanded && !isAgentBusy() && !isDictating && !isDictationProcessing) syncMascotWithStatus();
+        } else {
+          spotifyPlaying = false;
+          islandTitle.textContent = 'JARVIS';
+          setPlayIcon(false);
+          if (isDictating || isDictationProcessing) return;
+          if (!isAgentBusy() && !['offline', 'unknown'].includes(agentStatus)) showOnline();
+          if (!isExpanded) syncMascotWithStatus();
+        }
+      } catch (e) {}
+    }
+
+    async function updateSystemStats() {
+      try {
+        const res = await apiFetch('/api/system', { headers: getHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.cpu_pct !== undefined) metricCpu.textContent = Math.round(data.cpu_pct) + '%';
+        if (data.ram_pct !== undefined) metricRam.textContent = Math.round(data.ram_pct) + '%';
+      } catch (e) {}
+    }
+
+    async function syncConfigTheme() {
+      try {
+        const res = await apiFetch('/api/config', { headers: getHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.settings?.ui) {
+          applyUITheme(data.settings.ui);
+        }
+      } catch (e) {}
+    }
+
+    let polling = false;
+
+    async function refreshAll() {
+      if (polling || document.hidden) return;
+      polling = true;
+      try {
+        await updateAgentStatus();
+        if (consecutiveFailures === 0) {
+          await Promise.all([updateSpotifyStatus(), updateSystemStats(), syncConfigTheme()]);
+        }
+      } finally {
+        polling = false;
+      }
+    }
+
+    // Cadeia única de polling (antes existiam dois setInterval concorrentes).
+    // Pausa quando a ilha está oculta e faz backoff quando a API não responde.
+    function scheduleNext(delay) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
+      if (document.hidden) return;
+      pollTimer = setTimeout(async () => {
+        await refreshAll();
+        scheduleNext(consecutiveFailures > 2 ? 7000 : 2500);
+      }, delay);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      } else {
+        refreshAll();
+        scheduleNext(2500);
+      }
+    });
+
+    // Redundância para casos em que o Chromium não dispara visibilitychange ao exibir a janela.
+    window.addEventListener('focus', () => { refreshAll(); scheduleNext(2500); });
+    window.addEventListener('pageshow', () => { refreshAll(); scheduleNext(2500); });
+
+    // Escuta evento do main process ao ser exibida
+    window.jarvis?.onIslandState?.((data) => {
+      if (data?.apiUrl) API = data.apiUrl;
+      if (typeof data?.token === 'string') API_TOKEN = data.token;
+      if (data?.ui) applyUITheme(data.ui);
+      // a ilha volta sempre no estado compacto, sem herdar o hover anterior
+      isExpanded = false;
+      island.classList.remove('expanded');
+      hoverState = null;
+      consecutiveFailures = 0;
+      refreshAll();
+      scheduleNext(2500);
+    });
+
+    // ── Ditado Inteligente System-Wide (Ctrl+Shift+D) ─────────────────────
+    function stopDictationStream() {
+      clearInterval(dictTimer);
+      dictTimer = null;
+      if (dictStream) {
+        dictStream.getTracks().forEach((t) => t.stop());
+        dictStream = null;
+      }
+    }
+
+    async function startDictationRecording() {
+      if (isDictating || isDictationProcessing || dictStarting) return;
+      dictStarting = true;
+      dictCancelled = false;
+      try {
+        dictStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (dictCancelled) {   // o atalho foi solto antes de o microfone abrir
+          stopDictationStream();
+          return;
+        }
+        dictChunks = [];
+        dictSeconds = 0;
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+        dictRecorder = new MediaRecorder(dictStream, { mimeType: mime });
+        dictRecorder.ondataavailable = (ev) => { if (ev.data.size > 0) dictChunks.push(ev.data); };
+        dictRecorder.onstop = async () => {
+          stopDictationStream();
+          isDictating = false;
+          isDictationProcessing = true;
+          islandPill.textContent = 'TRANSCREVENDO';
+          islandPill.style.color = 'var(--accent)';
+          islandPill.style.borderColor = 'var(--accent-border)';
+          islandSub.textContent = 'Formatando e colando...';
+          setMascotExpression('pensando');
+
+          try {
+            const blob = new Blob(dictChunks, { type: mime });
+            const base64 = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(blob);
+            });
+            const res = await fetch(`${API}/api/dictation/process`, {
+              method: 'POST',
+              headers: getHeaders(),
+              body: JSON.stringify({ audio_base64: base64, mime_type: mime, paste: true }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+            if (data.text) {
+              islandPill.textContent = data.pasted ? 'COLADO ✓' : 'COPIADO ✓';
+              islandPill.style.color = '#00FF88';
+              islandPill.style.borderColor = 'rgba(0, 255, 136, 0.45)';
+              islandSub.textContent = data.text.slice(0, 48);
+              setMascotExpression('conseguiu');
+            } else {
+              islandPill.textContent = 'SEM FALA';
+              islandSub.textContent = 'Nenhum texto detectado';
+            }
+          } catch (err) {
+            islandPill.textContent = 'ERRO';
+            islandPill.style.color = '#ff7b7b';
+            islandSub.textContent = (err.message || 'Falha no ditado').slice(0, 46);
+            setMascotExpression('dormindo');
+          } finally {
+            visualizer.classList.remove('bar-animating');
+            window.jarvis?.notifyDictationFinished?.({ ok: true });
+            setTimeout(() => {
+              isDictationProcessing = false;
+              refreshAll();
+            }, 1700);
+          }
+        };
+
+        isDictating = true;
+        islandPill.textContent = 'DITANDO 0s';
+        islandPill.style.color = '#ff5a9f';
+        islandPill.style.borderColor = 'rgba(255, 90, 159, 0.55)';
+        islandSub.textContent = 'Fale agora • Ctrl+Shift+D para colar';
+        visualizer.classList.add('bar-animating');
+        setMascotExpression('ouvindo');
+        dictTimer = setInterval(() => {
+          dictSeconds += 1;
+          if (isDictating) islandPill.textContent = `DITANDO ${dictSeconds}s`;
+        }, 1000);
+        dictRecorder.start();
+      } catch (err) {
+        stopDictationStream();
+        isDictating = false;
+        islandPill.textContent = 'SEM MIC';
+        islandSub.textContent = 'Permissão de microfone negada';
+        window.jarvis?.notifyDictationFinished?.({ ok: false });
+      } finally {
+        dictStarting = false;
+      }
+    }
+
+    function stopDictationRecording() {
+      if (dictRecorder && dictRecorder.state !== 'inactive') {
+        dictRecorder.stop();
+      } else {
+        dictCancelled = dictStarting;
+        stopDictationStream();
+        isDictating = false;
+        window.jarvis?.notifyDictationFinished?.({ ok: false });
+      }
+    }
+
+    window.jarvis?.onDictationToggle?.((data) => {
+      if (data?.action === 'start') {
+        startDictationRecording();
+      } else if (data?.action === 'stop') {
+        stopDictationRecording();
+      } else if (isDictating) {
+        stopDictationRecording();
+      } else {
+        startDictationRecording();
+      }
+    });
+
+    // Inicia o polling
+    refreshAll();
+    scheduleNext(2500);
+  </script>
+</body>
+</html>

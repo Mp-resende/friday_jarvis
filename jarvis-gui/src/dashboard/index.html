@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>J.A.R.V.I.S</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Sora:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Exo+2:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="lib/livekit-client.umd.js"></script>
+</head>
+<body>
+  <div id="backdrop" aria-hidden="true"><canvas id="particles"></canvas></div>
+
+  <div id="boot" aria-live="polite">
+    <div class="boot-mark">J.A.R.V.I.S</div>
+    <div class="boot-line" id="bootLine">Ligando os sistemas</div>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+  </div>
+
+  <div id="shell">
+    <header id="topbar">
+      <div class="brand" title="J.A.R.V.I.S">
+        <img src="favicon.png" class="brand-avatar" alt="J.A.R.V.I.S" style="width: 22px; height: 22px; border-radius: 6px; box-shadow: 0 0 10px rgba(0,242,254,0.45); object-fit: contain;">
+        <span class="brand-name" id="brandName">J.A.R.V.I.S</span>
+      </div>
+      <div class="top-greeting" id="greeting"></div>
+      <div class="top-right">
+        <button class="pill" id="devicePill" title="Alternar dispositivo deste acesso (Computador, Celular, Tablet)">
+          <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px;margin-right:2px;" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span id="devicePillText">Computador</span>
+        </button>
+        <button class="pill" id="voicePill" title="Conectar/desconectar voz (Ctrl+Espaço)">
+          <span class="pill-dot"></span><span id="voicePillText">Voz desligada</span>
+        </button>
+        <button class="icon-btn" id="cameraBtn" title="Visão Multimodal (Câmera do Celular)">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
+        <button class="icon-btn" id="carModeBtn" title="Modo Carro / Direção">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07l14.14-14.14"/></svg>
+        </button>
+        <button class="icon-btn" id="mobileConnectBtn" title="Conectar Celular (QR Code)">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+        </button>
+        <button class="icon-btn" id="paletteBtn" title="Comandos (Ctrl+K)"></button>
+        <div class="clock" id="clock">--:--</div>
+        <div class="win-controls" id="winControls">
+          <button class="icon-btn" data-win="pin" title="Fixar no topo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4Z"/></svg></button>
+          <button class="icon-btn" data-win="min" title="Minimizar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button class="icon-btn" data-win="max" title="Maximizar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+          <button class="icon-btn danger" data-win="close" title="Fechar janela"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <nav id="rail" aria-label="Seções"></nav>
+
+    <main id="stage">
+      <section class="panel" data-panel="core"></section>
+      <section class="panel" data-panel="projects"></section>
+      <section class="panel" data-panel="chat"></section>
+      <section class="panel" data-panel="system"></section>
+      <section class="panel" data-panel="music"></section>
+      <section class="panel" data-panel="memory"></section>
+      <section class="panel" data-panel="trading"></section>
+      <section class="panel" data-panel="activity"></section>
+      <section class="panel" data-panel="tools"></section>
+      <section class="panel" data-panel="health"></section>
+      <section class="panel" data-panel="settings"></section>
+    </main>
+  </div>
+
+  <div id="captions" class="hidden" aria-live="polite"><b id="capWho"></b><span id="capText"></span></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <div id="palette" class="overlay hidden" role="dialog" aria-label="Comandos">
+    <div class="palette-box">
+      <input id="paletteInput" placeholder="Digite um comando ou fale com o Jarvis..." autocomplete="off">
+      <div id="paletteList"></div>
+    </div>
+  </div>
+
+  <div id="mobileModal" class="overlay hidden" role="dialog" aria-label="Conectar Celular">
+    <div class="mobile-box">
+      <div class="modal-header">
+        <div class="modal-title">📱 Conectar Celular ao Jarvis</div>
+        <button class="icon-btn" id="closeMobileModal" title="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mobile-network-tabs" style="display: flex; gap: 8px; justify-content: center; margin-bottom: 8px;">
+          <button class="btn sm active" id="tabWifiBtn" style="border-radius: 20px;">🏠 Wi-Fi Local</button>
+          <button class="btn sm" id="tabTailscaleBtn" style="border-radius: 20px;">🌐 Fora de Casa (Tailscale)</button>
+        </div>
+        <p class="modal-desc" id="mobileModalDesc">Conecte o seu celular na mesma rede Wi-Fi e escaneie o QR Code abaixo:</p>
+        <div id="qrContainer" class="qr-container"></div>
+        <div class="connect-url-box">
+          <input type="text" id="mobileConnectUrl" readonly>
+          <button class="btn" id="copyMobileUrlBtn">Copiar</button>
+        </div>
+        <div class="apk-download-box" id="apkDownloadBox">
+          <a class="btn primary" id="apkDownloadBtn" href="/jarvis.apk" download>📥 Baixar Aplicativo Android (.apk)</a>
+        </div>
+        <div class="modal-hint" id="mobileModalHint">
+          💡 <b>Dica:</b> O aplicativo Android já possui permissão nativa de microfone para conversar por voz na rede Wi-Fi sem bloqueios de navegador.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=1.6.0"></script>
+</body>
+</html>

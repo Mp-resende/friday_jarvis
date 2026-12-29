@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/island_root"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <!-- Pílula Compacta da Ilha Dinâmica -->
+    <LinearLayout
+        android:id="@+id/island_pill"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_dynamic_island"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:elevation="12dp">
+
+        <!-- Mascote J.A.R.V.I.S Interativo -->
+        <com.example.jarvis.MascotView
+            android:id="@+id/island_mascot"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:contentDescription="Jarvis Mascot" />
+
+        <!-- Status e Nome -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="10dp">
+
+            <TextView
+                android:id="@+id/island_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="J.A.R.V.I.S"
+                android:textColor="#ffffff"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.06" />
+
+            <TextView
+                android:id="@+id/island_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Voz Ativa"
+                android:textColor="#00e5ff"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <!-- Indicador de Áudio / Mic -->
+        <ImageView
+            android:id="@+id/island_mic_btn"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:padding="3dp"
+            android:src="@android:drawable/ic_btn_speak_now"
+            android:contentDescription="Microfone" />
+
+        <!-- Botão Abrir App Tela Cheia -->
+        <ImageView
+            android:id="@+id/island_expand_btn"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginStart="6dp"
+            android:padding="2dp"
+            android:src="@android:drawable/ic_menu_crop"
+            android:contentDescription="Abrir Jarvis" />
+
+    </LinearLayout>
+
+    <!-- Painel de Ações Rápidas (Expande ao tocar) -->
+    <LinearLayout
+        android:id="@+id/island_expanded_menu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@drawable/bg_dynamic_island"
+        android:layout_marginTop="6dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone"
+        android:elevation="14dp">
+
+        <Button
+            android:id="@+id/island_btn_restore"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="Abrir Tela"
+            android:textSize="11sp"
+            android:textColor="#ffffff"
+            android:background="#2600e5ff"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp" />
+
+        <Button
+            android:id="@+id/island_btn_disconnect"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:text="Encerrar"
+            android:textSize="11sp"
+            android:textColor="#ff5252"
+            android:background="#26ff5252"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp" />
+    </LinearLayout>
+
+</LinearLayout>

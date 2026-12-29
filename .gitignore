@@ -1,18 +1,116 @@
-# Segredos locais (nunca versionar)
+# Memória do Jarvis (Local)
+.mem0/
+.mem0_*/
+
+# Banco de dados de memórias
+jarvis_memory.db
+
+# Estado do relatório diário
+_daily_report_state.json
+
+# Qdrant local (mem0)
+.qdrant/
+
+# Screenshots temporários
+current_screen.png
+test_vision.png
+temp_tg_screen.png
+
+# Cache
+.cache
+
+# Ambiente Virtual
+venv/
+env/
+.venv/
+
+# Variáveis de Ambiente (CHAVES DE API)
 .env
-.env.*
-!.env.example
 
 # Python
 __pycache__/
-*.py[cod]
-venv/
-.venv/
-env/
+*.pyc
+*.pyo
+*.pyd
+.Python
 build/
+develop-eggs/
 dist/
+downloads/
+eggs/
+.eggs/
+/lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
 *.egg-info/
+.installed.cfg
+*.egg
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs e saídas de debug (podem conter tokens)
+agent_err*.txt
+agent_out.txt
+ds_err*.log
+ds_out*.log
+dashboard_std*.log
+*.log
+scratch_diag.txt
+scratch/
+# Bancos e estado locais
+*.db
+_agent_state.json
+_agent_state.json.*
+_clipboard_history.json
+# Tokens e caches de OAuth
+.dashboard_token
+.spotify_cache
+# Certificados e chaves TLS (key.pem é chave privada)
+*.pem
+*.key
+# Backups gerados por ferramentas de edição
+*.bak
+*.bak_*
+# Arquivos temporários de sistemas de arquivos FUSE
+.fuse_hidden*
+# Dependências / bytecode
+node_modules/
+
+# Estado local do J.A.R.V.I.S v4
+jarvis_settings.json
+jarvis_settings.json.tmp
+_launcher_state.json
+KMS/logs/
+
+# Binários pesados e pastas de backup/arquivo
+*.exe
+*.apk
+*.apk.bak
+*.bak
+*.bak_v*
+
+# Saídas de build do Android e arquivos temporários de interface
+jarvis-android/app/build_*/
+stitch interface/temp_zip/
+_backup_v*/
+archive/
+backups/
+_to_delete/
+calendar_exports/
+lista_apps.txt
+minha_playlist.json
+requirements_anterior.txt
+jarvis-android/local.properties
+
+# Modelos e caches
+.env.*
+!.env.example
+*.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-*.log

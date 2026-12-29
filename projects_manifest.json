@@ -1,0 +1,105 @@
+{
+  "fifa_bot": {
+    "name": "FIFA Bot",
+    "notify_closed": true,
+    "description": "Bot de automação do Web App do FIFA / EA FC (DMEs, Abertura de Pacotes, Galeria)",
+    "dir": "%USERPROFILE%\\Desktop\\Programação\\FIFA_UT_BOT",
+    "start_cmd": "executar_UT_FIFA.bat",
+    "port": 8765,
+    "web_port": 8766,
+    "url": "http://127.0.0.1:8766",
+    "web_page": true,
+    "type": "tcp_socket",
+    "token_env": "TK_CONTROL_TOKEN",
+    "log": "%USERPROFILE%\\Desktop\\Programação\\FIFA_UT_BOT\\bot.log"
+  },
+  "pomodoro": {
+    "name": "Pomodoro",
+    "description": "Cronômetro Pomodoro em Flutter com integração ao Notion",
+    "dir": "%USERPROFILE%\\Desktop\\Programação\\App_Pomodoro_Notion",
+    "start_cmd": "iniciar_pomodoro.bat",
+    "port": 8082,
+    "type": "http_api",
+    "url": "http://localhost:8082/api",
+    "version_file": "version.json"
+  },
+  "analise_quant": {
+    "name": "QuantTrack",
+    "notify_closed": true,
+    "description": "Sistema de análise quantitativa de investimentos, opções e trading",
+    "dir": "%USERPROFILE%\\Desktop\\Programação\\Analise-Quant",
+    "start_cmd": "abrir_dashboard.bat",
+    "port": 8001,
+    "type": "http_api",
+    "url": "http://127.0.0.1:8001",
+    "web_page": true,
+    "log": "%USERPROFILE%\\Desktop\\Programação\\Analise-Quant\\logs\\servidor.log"
+  },
+  "bot_clubs": {
+    "name": "Clubs Bot",
+    "notify_closed": true,
+    "description": "Automação de gameplay e farm de XP para EA FC Clubs via streaming",
+    "dir": "%USERPROFILE%\\Desktop\\Programação\\bot_clubs",
+    "start_cmd": "Clubs_bot.bat",
+    "type": "desktop_gui",
+    "mutex_gui": "Local\\UpzinAutoplay_GUI_Mutex",
+    "mutex_bot": "Local\\UpzinAutoplay_Bot_Mutex",
+    "log": "%USERPROFILE%\\Desktop\\Programação\\bot_clubs\\logs\\bot.log",
+    "version_file": "VERSION"
+  },
+  "api_clubs": {
+    "name": "API Clubs",
+    "notify_closed": true,
+    "description": "API FastAPI e PWA de telemetria e análise de partidas do EA FC Clubs (MVL ES)",
+    "dir": "%USERPROFILE%\\Desktop\\Programação\\API_Clubs\\fc27-clubs",
+    "start_cmd": "iniciar.bat",
+    "port": 8000,
+    "type": "http_api",
+    "url": "http://127.0.0.1:8000",
+    "web_page": true,
+    "db_path": "%USERPROFILE%\\Desktop\\Programação\\API_Clubs\\fc27-clubs\\data\\fc27_clubs.db"
+  },
+  "cadcraft": {
+    "name": "CADCraft",
+    "description": "Software de CAD 2D paramétrico (AutoCAD clone) com CLI e suporte MCP",
+    "dir": "%USERPROFILE%\\Desktop\\Programação\\CadCraft",
+    "start_cmd": "iniciar_cadcraft.bat",
+    "cli_path": "%ProgramFiles%\\CADCraft\\cadcraft-cli.exe",
+    "port": 7979,
+    "type": "desktop_gui",
+    "process_name": "cadcraft.exe",
+    "version_file": "Cargo.toml"
+  },
+  "solidcraft": {
+    "name": "SolidCraft",
+    "description": "Modelador CAD 3D paramétrico com timeline de features e controle MCP",
+    "dir": "%USERPROFILE%\\Desktop\\Programação\\solidCraft",
+    "start_cmd": "iniciar_solidcraft.bat",
+    "port": 27878,
+    "type": "desktop_gui",
+    "process_name": "solidcraft.exe",
+    "version_file": "Cargo.toml"
+  },
+  "gerador_solar": {
+    "name": "Gerador solar",
+    "notify_closed": true,
+    "description": "Gera a prancha, o memorial e o pacote de protocolo dos projetos solares",
+    "dir": "%USERPROFILE%\\Desktop\\Programação\\cadcraft-gerador",
+    "start_cmd": "scripts\\iniciar_gerador_web.bat",
+    "port": 8501,
+    "type": "web",
+    "url": "http://127.0.0.1:8501",
+    "web_page": true
+  },
+  "copiloto": {
+    "name": "Copiloto",
+    "description": "Desenha por texto ou voz no CADCraft e no SolidCraft",
+    "dir": "%USERPROFILE%\\Desktop\\Programação\\cadcraft-copiloto",
+    "start_cmd": ".venv\\Scripts\\pythonw.exe",
+    "args": "-m copiloto",
+    "pipe": "cadcraft-copiloto-%USERNAME%",
+    "type": "desktop_gui",
+    "log": "%USERPROFILE%\\.cadcraft-copiloto\\erros.log",
+    "log_only_errors": true
+  }
+}

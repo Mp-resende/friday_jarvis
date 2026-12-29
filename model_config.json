@@ -1,0 +1,91 @@
+{
+  "llm_models": [
+    {
+      "name": "gemini-2.5-flash",
+      "provider": "gemini",
+      "category": "Modelos de saída de texto e visão",
+      "rpm": 15,
+      "tpm": 1000000,
+      "rpd": 1500,
+      "priority": 1,
+      "description": "Modelo principal de alta performance com thinking_budget=0",
+      "active": true
+    },
+    {
+      "name": "gemini-flash-lite-latest",
+      "provider": "gemini",
+      "category": "Modelos rápidos de baixa latência",
+      "rpm": 15,
+      "tpm": 1000000,
+      "rpd": 1500,
+      "priority": 2,
+      "description": "Modelo ultra-rápido oficial para comandos curtos e chat de texto",
+      "active": true
+    },
+    {
+      "name": "gemini-flash-latest",
+      "provider": "gemini",
+      "category": "Modelos rápidos",
+      "rpm": 15,
+      "tpm": 1000000,
+      "rpd": 1500,
+      "priority": 3,
+      "description": "Modelo Flash oficial de alta disponibilidade",
+      "active": true
+    },
+    {
+      "name": "gemini-3.1-pro-preview",
+      "provider": "gemini",
+      "category": "Modelos de raciocínio profundo",
+      "rpm": 2,
+      "tpm": 32000,
+      "rpd": 50,
+      "priority": 4,
+      "description": "Modelo de raciocínio avançado de geração 3.1 Pro",
+      "active": true
+    }
+  ],
+  "fallback_providers": [
+    {
+      "name": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "category": "Modelos externos gratuitos (fallback)",
+      "rpm": 30,
+      "tpm": 100000,
+      "rpd": 14400,
+      "priority": 1,
+      "description": "GPT-OSS 120B via API da Groq para fallback",
+      "active": true
+    }
+  ],
+  "embedding_models": [
+    {
+      "name": "models/gemini-embedding-001",
+      "provider": "gemini",
+      "category": "Outros modelos",
+      "embedding_dims": 768,
+      "priority": 1,
+      "description": "Modelo de embeddings da memória",
+      "active": true
+    }
+  ],
+  "prices": {
+    "about": "US$ por 1 milhão de tokens na camada paga (ai.google.dev/gemini-api/docs/pricing, consultado em 23/12/2026). Vale o prefixo mais longo do modelo que respondeu.",
+    "models": {
+      "gemini-3.8-flash": {"in": 0.75, "out": 3.75, "next": {"from": "2027-01-01", "in": 1.5, "out": 7.5}},
+      "gemini-3.8-live": {"in": 0.75, "out": 4.5, "audio_in": 3.0, "audio_out": 12.0},
+      "gemini-3.6-flash": {"in": 0.75, "out": 3.75, "next": {"from": "2027-01-01", "in": 1.5, "out": 7.5}},
+      "gemini-3.5-flash-lite": {"in": 0.3, "out": 2.5},
+      "gemini-3.1-pro": {"in": 2.0, "out": 12.0},
+      "gemini-2.5-flash-lite": {"in": 0.1, "out": 0.4, "audio_in": 0.3},
+      "gemini-2.5-flash-native-audio": {"in": 0.5, "out": 2.0, "audio_in": 3.0, "audio_out": 12.0},
+      "gemini-embedding-001": {"in": 0.15, "out": 0}
+    }
+  },
+  "config": {
+    "fallback_enabled": true,
+    "log_model_usage": true,
+    "retry_on_quota_error": true,
+    "max_retries": 2
+  }
+}

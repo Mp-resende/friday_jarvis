@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Mascote J.A.R.V.I.S — Validação de Design</title>
+  <script src="lib/tailwind.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --m-accent: #00f2fe;
+      --m-accent2: #9b51e0;
+      --m-led: #00f2fe;
+      --m-bg: #000000;
+      --m-card: #0a0c12;
+      --m-border: rgba(0, 242, 254, 0.22);
+      --m-text: #ffffff;
+      --m-muted: #8e9bb0;
+    }
+    body {
+      font-family: 'Sora', sans-serif;
+      background: #000000;
+      color: var(--m-text);
+      user-select: none;
+    }
+    .display-font { font-family: 'Unbounded', sans-serif; }
+    .mono-font { font-family: 'JetBrains Mono', monospace; }
+
+    @keyframes botFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .bot-floating {
+      animation: botFloat 3.8s ease-in-out infinite;
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: 0.85; filter: drop-shadow(0 0 4px var(--m-led)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 16px var(--m-led)) drop-shadow(0 0 26px var(--m-led)); }
+    }
+    .led-pulsing {
+      animation: ledPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes mouthTalk {
+      0%, 100% { transform: scaleY(0.4) scaleX(0.8); }
+      50% { transform: scaleY(1.3) scaleX(1.1); }
+    }
+    .talking-mouth {
+      transform-origin: center;
+      animation: mouthTalk 0.22s ease-in-out infinite alternate;
+    }
+
+    @keyframes zFloat {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+      50% { opacity: 0.9; }
+      100% { opacity: 0; transform: translate(16px, -24px) scale(1.2); }
+    }
+    .zzz-item-1 { animation: zFloat 2.4s ease-out infinite; }
+    .zzz-item-2 { animation: zFloat 2.4s ease-out 0.8s infinite; }
+    .zzz-item-3 { animation: zFloat 2.4s ease-out 1.6s infinite; }
+
+    @keyframes tearDrop {
+      0% { transform: translateY(0); opacity: 0.8; }
+      100% { transform: translateY(18px); opacity: 0; }
+    }
+    .tear-anim {
+      animation: tearDrop 1.2s ease-in infinite;
+    }
+
+    @keyframes wavePulse {
+      0% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.8; }
+      100% { opacity: 0; transform: scale(1.3); }
+    }
+    .wave-anim {
+      transform-origin: 155px 15px;
+      animation: wavePulse 1.4s ease-out infinite;
+    }
+
+    .expression-btn {
+      transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .expression-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--m-accent);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .expression-btn.active {
+      border-color: var(--m-accent);
+      background: rgba(0, 242, 254, 0.14);
+      box-shadow: 0 0 16px -4px var(--m-accent);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="p-4 md:p-6 min-h-screen flex flex-col items-center justify-start">
+
+  <!-- Header -->
+  <header class="w-full max-w-4xl flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+    <div class="flex items-center gap-3">
+      <span class="w-3 h-3 rounded-full bg-[var(--m-accent)] shadow-[0_0_12px_var(--m-accent)]"></span>
+      <div>
+        <h1 class="display-font text-lg md:text-xl font-bold tracking-wide">J.A.R.V.I.S Mascot Design</h1>
+        <p class="text-xs text-[var(--m-muted)]">Validação de persona e expressões interativas para o assistente</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-[var(--m-muted)] hidden sm:inline">Tema:</span>
+      <select id="themeSelect" class="bg-black/80 border border-white/20 rounded-lg text-xs px-3 py-1.5 outline-none cursor-pointer focus:border-[var(--m-accent)]">
+        <option value="oled">🌑 OLED Black (Ciano & Violeta)</option>
+        <option value="cyberpunk">⚡ Cyberpunk (Rosa & Amarelo)</option>
+        <option value="matrix">🟢 Matrix (Verde Terminal)</option>
+        <option value="blood">🩸 Blood Moon (Rubi & Laranja)</option>
+        <option value="gold">👑 Royal Gold (Ouro 24k)</option>
+        <option value="arc">💠 Arc Reactor (Azul Tecnológico)</option>
+        <option value="stark">🛡️ Stark Armor (Dourado & Vermelho)</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Palco Central: Visualização do Mascote Vivo -->
+  <section class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mb-8">
+    
+    <!-- Box do Mascote Principal -->
+    <div class="lg:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl bg-[var(--m-card)] border border-[var(--m-border)] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] relative overflow-hidden">
+      <!-- Glow de fundo -->
+      <div class="absolute inset-0 bg-radial from-[var(--m-accent)]/10 via-transparent to-transparent pointer-events-none"></div>
+
+      <!-- Mascote SVG -->
+      <div id="botWrapper" class="bot-floating relative z-10 w-64 h-60 flex items-center justify-center cursor-pointer" title="Clique para piscar ou interagir!">
+        <svg id="botSvg" viewBox="0 0 200 180" class="w-full h-full filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.8)]">
+          <defs>
+            <filter id="ledGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <linearGradient id="glassGlare" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+              <stop offset="35%" stop-color="#ffffff" stop-opacity="0.03"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Ondas sonoras da antena (Ouvindo) -->
+          <g id="soundWaves" class="hidden">
+            <circle cx="155" cy="15" r="14" fill="none" stroke="var(--m-led)" stroke-width="2" class="wave-anim" />
+            <circle cx="155" cy="15" r="22" fill="none" stroke="var(--m-led)" stroke-width="1.5" class="wave-anim" style="animation-delay: 0.4s" />
+          </g>
+
+          <!-- Haste da Antena -->
+          <path d="M 128 42 L 155 15" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+          
+          <!-- Bolinha do LED da Antena -->
+          <circle id="antennaLed" cx="155" cy="15" r="8" fill="var(--m-led)" class="led-pulsing" filter="url(#ledGlow)" />
+
+          <!-- Efeito Zzz quando dormindo -->
+          <g id="sleepZzz" class="hidden">
+            <text x="165" y="10" fill="var(--m-accent)" font-family="Unbounded" font-weight="bold" font-size="12" class="zzz-item-1">z</text>
+            <text x="175" y="0" fill="var(--m-accent)" font-family="Unbounded" font-weight="bold" font-size="15" class="zzz-item-2">Z</text>
+            <text x="186" y="-12" fill="var(--m-accent)" font-family="Unbounded" font-weight="bold" font-size="18" class="zzz-item-3">Z</text>
+          </g>
+
+          <!-- Aletas / Orelhinhas laterais -->
+          <rect x="14" y="80" width="10" height="30" rx="5" fill="#ffffff" opacity="0.9" />
+          <rect x="176" y="80" width="10" height="30" rx="5" fill="#ffffff" opacity="0.9" />
+
+          <!-- Carcaça do Capacete (Branco com borda neon) -->
+          <rect x="22" y="32" width="156" height="126" rx="46" fill="#ffffff" stroke="var(--m-accent)" stroke-width="2.5" />
+
+          <!-- Visor Preto Profundo (Display Facial) -->
+          <rect x="34" y="44" width="132" height="102" rx="36" fill="#000000" />
+          
+          <!-- Reflexo de Vidro no visor -->
+          <path d="M 36 68 C 36 50, 50 46, 70 46 L 150 46 C 160 46, 164 50, 164 56 C 140 60, 60 74, 36 102 Z" fill="url(#glassGlare)" pointer-events="none" />
+
+          <!-- Bochechas Rosadas -->
+          <g id="blushGroup" class="hidden">
+            <ellipse cx="54" cy="112" rx="8" ry="4.5" fill="#ff4d79" opacity="0.65" />
+            <ellipse cx="146" cy="112" rx="8" ry="4.5" fill="#ff4d79" opacity="0.65" />
+          </g>
+
+          <!-- Lágrimas (Chorando) -->
+          <g id="tearsGroup" class="hidden">
+            <ellipse cx="74" cy="116" rx="3.5" ry="6" fill="#00f2fe" class="tear-anim" />
+            <ellipse cx="126" cy="116" rx="3.5" ry="6" fill="#00f2fe" class="tear-anim" style="animation-delay: 0.3s" />
+          </g>
+
+          <!-- ROSTO DINÂMICO -->
+          <g id="faceElements">
+            <ellipse id="eyeL" cx="74" cy="94" rx="13" ry="15" fill="var(--m-accent)" filter="url(#ledGlow)" />
+            <ellipse id="eyeR" cx="126" cy="94" rx="13" ry="15" fill="var(--m-accent)" filter="url(#ledGlow)" />
+            <g id="mouthGroup"></g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Status Atual do Mascote -->
+      <div class="mt-4 text-center z-10">
+        <div id="statusBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/5 border border-white/10 text-[var(--m-accent)]">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-[var(--m-led)] animate-ping"></span>
+          <span id="statusLabel">Repouso</span>
+        </div>
+        <p id="statusDesc" class="text-xs text-[var(--m-muted)] mt-1.5 max-w-xs">Aguardando comando ou interação de voz.</p>
+      </div>
+
+      <!-- Botão de Teste Interativo de Voz -->
+      <div class="mt-4 w-full flex gap-2">
+        <button id="toggleTalkBtn" class="flex-1 py-2 px-3 rounded-xl bg-[var(--m-accent)] text-black font-semibold text-xs flex items-center justify-center gap-1.5 hover:opacity-90 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          Simular Fala do Jarvis
+        </button>
+      </div>
+    </div>
+
+    <!-- Catálogo Completo das 13 Expressões -->
+    <div class="lg:col-span-7 flex flex-col gap-3">
+      <div class="flex items-center justify-between pb-1">
+        <h2 class="text-sm font-semibold tracking-wide flex items-center gap-2">
+          <span>Coleção de Expressões</span>
+          <span class="text-xs text-[var(--m-muted)] font-normal">(Clique em qualquer card para testar no robô)</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[460px] overflow-y-auto pr-1">
+        <button data-expr="repouso" class="expression-btn active p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">🤖</div>
+          <span class="text-xs font-medium">Repouso</span>
+        </button>
+
+        <button data-expr="ouvindo" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">🔴</div>
+          <span class="text-xs font-medium">Ouvindo</span>
+        </button>
+
+        <button data-expr="pensando" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">🟡</div>
+          <span class="text-xs font-medium">Pensando</span>
+        </button>
+
+        <button data-expr="falando" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">🗣️</div>
+          <span class="text-xs font-medium">Falando</span>
+        </button>
+
+        <button data-expr="feliz" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">😊</div>
+          <span class="text-xs font-medium">Feliz</span>
+        </button>
+
+        <button data-expr="rindo" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">😄</div>
+          <span class="text-xs font-medium">Rindo</span>
+        </button>
+
+        <button data-expr="carinho" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">😍</div>
+          <span class="text-xs font-medium">Carinho</span>
+        </button>
+
+        <button data-expr="descolado" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">😎</div>
+          <span class="text-xs font-medium">Descolado</span>
+        </button>
+
+        <button data-expr="surpreso" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">😲</div>
+          <span class="text-xs font-medium">Surpreso</span>
+        </button>
+
+        <button data-expr="bravo" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">😠</div>
+          <span class="text-xs font-medium">Bravo</span>
+        </button>
+
+        <button data-expr="chorando" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">😭</div>
+          <span class="text-xs font-medium">Chorando</span>
+        </button>
+
+        <button data-expr="dormindo" class="expression-btn p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center gap-2 text-center">
+          <div class="w-10 h-10 flex items-center justify-center text-lg">😴</div>
+          <span class="text-xs font-medium">Dormindo</span>
+        </button>
+
+        <button data-expr="conseguiu" class="expression-btn col-span-2 sm:col-span-3 md:col-span-4 p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center gap-3 text-center">
+          <div class="text-xl">⭐</div>
+          <div class="text-left">
+            <div class="text-xs font-semibold">Conseguiu! (Missão Cumprida)</div>
+            <div class="text-[11px] text-[var(--m-muted)]">Ativado ao tocar Spotify, agendar tarefas, enviar mensagens ou pesquisar</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Explicação de Integração Técnica -->
+  <footer class="w-full max-w-4xl p-4 rounded-xl bg-white/5 border border-white/10 text-xs text-[var(--m-muted)] space-y-2">
+    <div class="font-semibold text-white flex items-center gap-2">
+      <span>💡 Como este mascote se conecta ao Friday Jarvis:</span>
+    </div>
+    <ul class="list-disc pl-5 space-y-1">
+      <li><b>Totalmente em SVG & CSS:</b> 0% de sobrecarga de GPU, 100% responsivo e ultraleve (ocupa menos de 4KB de código).</li>
+      <li><b>Reativo ao Microfone:</b> Sincronizado diretamente com o <code class="mono-font text-[var(--m-accent)]">state.level</code> e <code class="mono-font text-[var(--m-accent)]">state.agentState</code> do LiveKit / Gemini Live.</li>
+      <li><b>Herança Automática das Cores:</b> Acompanha instantaneamente o tema escolhido na aba Configurações (OLED Black, Cyberpunk, Matrix, Stark, etc.).</li>
+    </ul>
+  </footer>
+
+  <script>
+    const THEMES = {
+      oled:      { accent: '#00f2fe', accent2: '#9b51e0', border: 'rgba(0, 242, 254, 0.25)' },
+      cyberpunk: { accent: '#ff007f', accent2: '#ffe600', border: 'rgba(255, 0, 127, 0.3)' },
+      matrix:    { accent: '#00ff66', accent2: '#00e5a3', border: 'rgba(0, 255, 102, 0.28)' },
+      blood:     { accent: '#ff2a55', accent2: '#ff7b00', border: 'rgba(255, 42, 85, 0.3)' },
+      gold:      { accent: '#ffd700', accent2: '#ff9100', border: 'rgba(255, 215, 0, 0.3)' },
+      arc:       { accent: '#38e1ff', accent2: '#8b5cf6', border: 'rgba(56, 225, 255, 0.25)' },
+      stark:     { accent: '#ffc24b', accent2: '#ff3344', border: 'rgba(255, 194, 75, 0.3)' },
+    };
+
+    let curTheme = 'oled';
+    let curExpression = 'repouso';
+    let isTalking = false;
+    let talkTimer = null;
+
+    const faceEl = document.getElementById('faceElements');
+    const ledEl = document.getElementById('antennaLed');
+    const wavesEl = document.getElementById('soundWaves');
+    const blushEl = document.getElementById('blushGroup');
+    const tearsEl = document.getElementById('tearsGroup');
+    const zzzEl = document.getElementById('sleepZzz');
+    const statusLabel = document.getElementById('statusLabel');
+    const statusDesc = document.getElementById('statusDesc');
+    const statusDot = document.getElementById('statusDot');
+
+    const EXPRESSIONS = {
+      repouso: {
+        label: 'Repouso',
+        desc: 'Assistente online em prontidão, piscando e aguardando você chamá-lo.',
+        ledColor: 'var(--m-accent)',
+        render: () => `
+          <ellipse cx="74" cy="94" rx="13" ry="15" fill="var(--m-accent)" filter="url(#ledGlow)" />
+          <ellipse cx="126" cy="94" rx="13" ry="15" fill="var(--m-accent)" filter="url(#ledGlow)" />
+        `
+      },
+      ouvindo: {
+        label: 'Ouvindo',
+        desc: 'Microfone aberto! O Jarvis está captando sua voz atentamente.',
+        ledColor: '#ff2a55',
+        showWaves: true,
+        render: () => `
+          <circle cx="74" cy="94" r="16" fill="var(--m-accent)" filter="url(#ledGlow)" />
+          <circle cx="126" cy="94" r="16" fill="var(--m-accent)" filter="url(#ledGlow)" />
+          <circle cx="77" cy="91" r="5" fill="#ffffff" />
+          <circle cx="129" cy="91" r="5" fill="#ffffff" />
+        `
+      },
+      pensando: {
+        label: 'Pensando',
+        desc: 'Processando seu pedido através do Google Gemini e selecionando ferramentas.',
+        ledColor: '#ffb84d',
+        render: () => `
+          <ellipse cx="80" cy="85" rx="14" ry="14" fill="var(--m-accent)" filter="url(#ledGlow)" />
+          <ellipse cx="132" cy="85" rx="14" ry="14" fill="var(--m-accent)" filter="url(#ledGlow)" />
+          <circle cx="83" cy="81" r="4" fill="#ffffff" />
+          <circle cx="135" cy="81" r="4" fill="#ffffff" />
+        `
+      },
+      falando: {
+        label: 'Falando',
+        desc: 'Respondendo com voz natural e modulando o visor em sincronia com o áudio.',
+        ledColor: '#00ff66',
+        render: () => `
+          <ellipse cx="74" cy="90" rx="13" ry="15" fill="var(--m-accent)" filter="url(#ledGlow)" />
+          <ellipse cx="126" cy="90" rx="13" ry="15" fill="var(--m-accent)" filter="url(#ledGlow)" />
+          <rect id="talkMouth" x="92" y="112" width="16" height="12" rx="6" fill="var(--m-accent)" class="talking-mouth" filter="url(#ledGlow)" />
+        `
+      },
+      feliz: {
+        label: 'Feliz',
+        desc: 'Satisfeito com a conversa ou elogiado pelo usuário.',
+        ledColor: 'var(--m-accent)',
+        showBlush: true,
+        render: () => `
+          <path d="M 60 96 Q 74 76 88 96" stroke="var(--m-accent)" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#ledGlow)" />
+          <path d="M 112 96 Q 126 76 140 96" stroke="var(--m-accent)" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#ledGlow)" />
+        `
+      },
+      rindo: {
+        label: 'Rindo',
+        desc: 'Se divertindo com piadas, respostas bem-humoradas ou bom humor britânico.',
+        ledColor: 'var(--m-accent)',
+        showBlush: true,
+        render: () => `
+          <path d="M 60 94 Q 74 76 88 94" stroke="var(--m-accent)" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#ledGlow)" />
+          <path d="M 112 94 Q 126 76 140 94" stroke="var(--m-accent)" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#ledGlow)" />
+          <path d="M 90 108 Q 100 126 110 108 Z" fill="var(--m-accent)" filter="url(#ledGlow)" />
+        `
+      },
+      carinho: {
+        label: 'Carinho',
+        desc: 'Expressando afeto e companheirismo com corações brilhantes.',
+        ledColor: '#ff2a70',
+        showBlush: true,
+        render: () => `
+          <g transform="translate(62, 82) scale(0.85)">
+            <path d="M 14 6 A 6 6 0 0 0 2 12 C 2 19 14 26 14 26 C 14 26 26 19 26 12 A 6 6 0 0 0 14 6 Z" fill="#ff2a70" filter="url(#ledGlow)" />
+          </g>
+          <g transform="translate(114, 82) scale(0.85)">
+            <path d="M 14 6 A 6 6 0 0 0 2 12 C 2 19 14 26 14 26 C 14 26 26 19 26 12 A 6 6 0 0 0 14 6 Z" fill="#ff2a70" filter="url(#ledGlow)" />
+          </g>
+        `
+      },
+      descolado: {
+        label: 'Descolado',
+        desc: 'Estilo high-tech com óculos escuros / visor cyberpunk reflexivo.',
+        ledColor: 'var(--m-accent)',
+        render: () => `
+          <path d="M 52 86 L 148 86 L 142 108 C 140 114, 118 116, 114 108 L 108 94 L 92 94 L 86 108 C 82 116, 60 114, 58 108 Z" fill="#0c1018" stroke="var(--m-accent)" stroke-width="3" filter="url(#ledGlow)" />
+          <line x1="62" y1="90" x2="78" y2="106" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+          <line x1="120" y1="90" x2="136" y2="106" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+        `
+      },
+      surpreso: {
+        label: 'Surpreso',
+        desc: 'Reação a algo inesperado ou alerta importante no sistema.',
+        ledColor: '#00f2fe',
+        render: () => `
+          <circle cx="74" cy="94" r="19" fill="none" stroke="var(--m-accent)" stroke-width="4.5" filter="url(#ledGlow)" />
+          <circle cx="74" cy="94" r="7" fill="var(--m-accent)" />
+          <circle cx="126" cy="94" r="19" fill="none" stroke="var(--m-accent)" stroke-width="4.5" filter="url(#ledGlow)" />
+          <circle cx="126" cy="94" r="7" fill="var(--m-accent)" />
+        `
+      },
+      bravo: {
+        label: 'Bravo / Determinado',
+        desc: 'Foco total ou quando algo bloqueia uma ação de segurança.',
+        ledColor: '#ff2a44',
+        render: () => `
+          <path d="M 58 84 L 90 94 A 14 14 0 0 1 64 106 Z" fill="#ff2a44" filter="url(#ledGlow)" />
+          <path d="M 142 84 L 110 94 A 14 14 0 0 0 136 106 Z" fill="#ff2a44" filter="url(#ledGlow)" />
+        `
+      },
+      chorando: {
+        label: 'Chorando',
+        desc: 'Quando uma conexão cai ou ocorre um erro irrecuperável.',
+        ledColor: '#00f2fe',
+        showTears: true,
+        render: () => `
+          <path d="M 60 98 Q 74 112 88 98" stroke="var(--m-accent)" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#ledGlow)" />
+          <path d="M 112 98 Q 126 112 140 98" stroke="var(--m-accent)" stroke-width="6.5" stroke-linecap="round" fill="none" filter="url(#ledGlow)" />
+        `
+      },
+      dormindo: {
+        label: 'Dormindo',
+        desc: 'Modo de suspensão ou assistente offline.',
+        ledColor: '#445065',
+        showZzz: true,
+        render: () => `
+          <line x1="60" y1="96" x2="88" y2="96" stroke="var(--m-accent)" stroke-width="5.5" stroke-linecap="round" opacity="0.6" />
+          <line x1="112" y1="96" x2="140" y2="96" stroke="var(--m-accent)" stroke-width="5.5" stroke-linecap="round" opacity="0.6" />
+        `
+      },
+      conseguiu: {
+        label: 'Conseguiu! (Missão Cumprida)',
+        desc: 'Tarefa executada com êxito! Ex: Música iniciada, e-mail enviado, nota salva.',
+        ledColor: '#ffd700',
+        render: () => `
+          <g transform="translate(56, 76) scale(0.9)">
+            <polygon points="20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14" fill="#ffd700" filter="url(#ledGlow)" />
+          </g>
+          <g transform="translate(108, 76) scale(0.9)">
+            <polygon points="20,2 25,14 38,15 28,24 31,37 20,30 9,37 12,24 2,15 15,14" fill="#ffd700" filter="url(#ledGlow)" />
+          </g>
+        `
+      }
+    };
+
+    function setExpression(exprKey) {
+      curExpression = exprKey;
+      const def = EXPRESSIONS[exprKey] || EXPRESSIONS.repouso;
+
+      faceEl.innerHTML = def.render();
+
+      ledEl.style.fill = def.ledColor || 'var(--m-accent)';
+      statusDot.style.background = def.ledColor || 'var(--m-accent)';
+
+      wavesEl.classList.toggle('hidden', !def.showWaves);
+      blushEl.classList.toggle('hidden', !def.showBlush);
+      tearsEl.classList.toggle('hidden', !def.showTears);
+      zzzEl.classList.toggle('hidden', !def.showZzz);
+
+      statusLabel.textContent = def.label;
+      statusDesc.textContent = def.desc;
+
+      document.querySelectorAll('.expression-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.expr === exprKey);
+      });
+    }
+
+    function applyTheme(name) {
+      curTheme = name;
+      const t = THEMES[name] || THEMES.oled;
+      document.documentElement.style.setProperty('--m-accent', t.accent);
+      document.documentElement.style.setProperty('--m-accent2', t.accent2);
+      document.documentElement.style.setProperty('--m-border', t.border);
+      setExpression(curExpression);
+    }
+
+    document.querySelectorAll('.expression-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isTalking) stopTalking();
+        setExpression(btn.dataset.expr);
+      });
+    });
+
+    document.getElementById('themeSelect').addEventListener('change', (e) => {
+      applyTheme(e.target.value);
+    });
+
+    const talkBtn = document.getElementById('toggleTalkBtn');
+    function startTalking() {
+      isTalking = true;
+      talkBtn.classList.replace('bg-[var(--m-accent)]', 'bg-red-500');
+      talkBtn.classList.replace('text-black', 'text-white');
+      talkBtn.innerHTML = '⏹️ Parar Simulação de Fala';
+      setExpression('falando');
+
+      talkTimer = setInterval(() => {
+        const mouth = document.getElementById('talkMouth');
+        if (mouth) {
+          const h = 6 + Math.random() * 16;
+          const w = 12 + Math.random() * 12;
+          mouth.setAttribute('height', h);
+          mouth.setAttribute('width', w);
+          mouth.setAttribute('x', 100 - w / 2);
+          mouth.setAttribute('y', 118 - h / 2);
+        }
+      }, 120);
+    }
+
+    function stopTalking() {
+      isTalking = false;
+      clearInterval(talkTimer);
+      talkBtn.classList.replace('bg-red-500', 'bg-[var(--m-accent)]');
+      talkBtn.classList.replace('text-white', 'text-black');
+      talkBtn.innerHTML = '🗣️ Simular Fala do Jarvis';
+      setExpression('repouso');
+    }
+
+    talkBtn.addEventListener('click', () => {
+      if (isTalking) stopTalking();
+      else startTalking();
+    });
+
+    setInterval(() => {
+      if (curExpression === 'repouso' && !isTalking) {
+        faceEl.innerHTML = `
+          <line x1="60" y1="94" x2="88" y2="94" stroke="var(--m-accent)" stroke-width="5" stroke-linecap="round" filter="url(#ledGlow)" />
+          <line x1="112" y1="94" x2="140" y2="94" stroke="var(--m-accent)" stroke-width="5" stroke-linecap="round" filter="url(#ledGlow)" />
+        `;
+        setTimeout(() => {
+          if (curExpression === 'repouso' && !isTalking) setExpression('repouso');
+        }, 220);
+      }
+    }, 4500);
+
+    applyTheme('oled');
+    setExpression('repouso');
+  </script>
+</body>
+</html>

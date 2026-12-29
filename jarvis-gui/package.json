@@ -1,0 +1,55 @@
+{
+  "name": "jarvis-gui",
+  "version": "1.0.0",
+  "description": "J.A.R.V.I.S — Just A Rather Very Intelligent System",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "prebuild": "node -e \"require('fs').cpSync('../dashboard','src/dashboard',{recursive:true,filter:f=>!f.endsWith('.bak')})\"",
+    "build": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.jarvis.gui",
+    "productName": "J.A.R.V.I.S",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "J.A.R.V.I.S"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*"
+    ],
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "livekit-client": "^2.19.1"
+  }
+}

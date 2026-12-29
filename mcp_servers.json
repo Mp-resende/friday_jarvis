@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "exemplo_filesystem": {
+      "enabled": false,
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\Usuario\\Desktop"],
+      "env": {},
+      "description": "Exemplo de servidor MCP local para leitura de arquivos (altere enabled para true para ativar)."
+    }
+  }
+}

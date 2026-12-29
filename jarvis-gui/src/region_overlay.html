@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Jarvis Draw to Focus</title>
+  <style>
+    :root {
+      --accent: #00f2fe;
+      --accent2: #9b51e0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: rgba(3, 8, 18, 0.32);
+      cursor: crosshair;
+      font-family: "Sora", "Segoe UI", sans-serif;
+      color: #eef6ff;
+    }
+    .hint {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(10, 14, 24, 0.88);
+      border: 1px solid rgba(0, 242, 254, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      pointer-events: none;
+      backdrop-filter: blur(10px);
+    }
+    .selection {
+      position: fixed;
+      display: none;
+      border: 2px solid var(--accent);
+      background: rgba(0, 242, 254, 0.08);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35), 0 0 18px rgba(0, 242, 254, 0.5);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .dim-badge {
+      position: absolute;
+      top: -26px;
+      left: 0;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(10, 14, 24, 0.9);
+      border: 1px solid rgba(0, 242, 254, 0.45);
+      font-size: 11px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .toolbar {
+      position: fixed;
+      display: none;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(10, 14, 24, 0.94);
+      border: 1px solid rgba(0, 242, 254, 0.55);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(14px);
+      cursor: default;
+      z-index: 20;
+    }
+    .toolbar input {
+      width: 260px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+      user-select: text;
+    }
+    .toolbar input:focus {
+      border-color: var(--accent);
+    }
+    .btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef6ff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .btn.primary {
+      background: var(--accent);
+      color: #031018;
+      border-color: transparent;
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.rec {
+      background: #ff3b5c;
+      color: #fff;
+      border-color: #ff6b81;
+      animation: pulseRec 1s infinite;
+    }
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 59, 92, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="hint" id="hint">Arraste para selecionar uma região • ESC para cancelar</div>
+  <div class="selection" id="sel"><span class="dim-badge" id="dim">0 × 0</span></div>
+  <div class="toolbar" id="toolbar">
+    <input id="queryInput" type="text" placeholder="Pergunte sobre essa área (Enter p/ analisar)..." />
+    <button class="btn" id="micBtn" title="Gravar pergunta por voz">🎤 Falar</button>
+    <button class="btn primary" id="analyzeBtn">Analisar</button>
+    <button class="btn" id="ocrBtn">OCR</button>
+    <button class="btn" id="cancelBtn" title="Cancelar">✕</button>
+  </div>
+
+  <script>
+    const sel = document.getElementById('sel');
+    const dim = document.getElementById('dim');
+    const hint = document.getElementById('hint');
+    const toolbar = document.getElementById('toolbar');
+    const queryInput = document.getElementById('queryInput');
+    const micBtn = document.getElementById('micBtn');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const ocrBtn = document.getElementById('ocrBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+
+    let dragging = false;
+    let locked = false;
+    let startX = 0, startY = 0;
+    let box = { x: 0, y: 0, width: 0, height: 0 };
+    let recorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+
+    window.jarvis?.onRegionInit?.((data) => {
+      if (data?.ui?.accent) document.documentElement.style.setProperty('--accent', data.ui.accent);
+    });
+
+    function updateBox(x1, y1, x2, y2) {
+      const x = Math.min(x1, x2);
+      const y = Math.min(y1, y2);
+      const w = Math.abs(x2 - x1);
+      const h = Math.abs(y2 - y1);
+      box = { x, y, width: w, height: h };
+      sel.style.display = 'block';
+      sel.style.left = x + 'px';
+      sel.style.top = y + 'px';
+      sel.style.width = w + 'px';
+      sel.style.height = h + 'px';
+      dim.textContent = `${Math.round(w)} × ${Math.round(h)}`;
+    }
+
+    function showToolbar() {
+      toolbar.style.display = 'flex';
+      const tbW = Math.min(580, window.innerWidth - 24);
+      const left = Math.max(12, Math.min(box.x, window.innerWidth - tbW - 12));
+      let top = box.y + box.height + 10;
+      if (top + 54 > window.innerHeight) {
+        top = Math.max(12, box.y - 54);
+      }
+      toolbar.style.left = left + 'px';
+      toolbar.style.top = top + 'px';
+      queryInput.focus();
+    }
+
+    function submitSelection(mode, audioBase64 = '', audioMime = 'audio/webm') {
+      if (box.width < 10 || box.height < 10) return;
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      window.jarvis?.submitRegionSelect({
+        rect: box,
+        normalized: {
+          nx: box.x / vw,
+          ny: box.y / vh,
+          nw: box.width / vw,
+          nh: box.height / vh,
+        },
+        query: queryInput.value.trim() || 'Analise esta região da tela e explique o conteúdo principal.',
+        mode,
+        audio_base64: audioBase64,
+        audio_mime: audioMime,
+      });
+    }
+
+    document.addEventListener('mousedown', (e) => {
+      if (e.target.closest('#toolbar')) return;
+      if (locked) {
+        toolbar.style.display = 'none';
+        locked = false;
+      }
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      updateBox(startX, startY, startX, startY);
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      updateBox(startX, startY, e.clientX, e.clientY);
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      if (box.width >= 12 && box.height >= 12) {
+        locked = true;
+        hint.style.display = 'none';
+        showToolbar();
+      } else {
+        sel.style.display = 'none';
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        window.jarvis?.cancelRegionSelect();
+      } else if (e.key === 'Enter' && locked && document.activeElement === queryInput) {
+        submitSelection('analyze');
+      }
+    });
+
+    analyzeBtn.addEventListener('click', () => submitSelection('analyze'));
+    ocrBtn.addEventListener('click', () => submitSelection('ocr'));
+    cancelBtn.addEventListener('click', () => window.jarvis?.cancelRegionSelect());
+
+    micBtn.addEventListener('click', async () => {
+      if (isRecording && recorder) {
+        recorder.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+        recorder = new MediaRecorder(stream, { mimeType: mime });
+        recorder.ondataavailable = (ev) => { if (ev.data.size > 0) audioChunks.push(ev.data); };
+        recorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          isRecording = false;
+          micBtn.classList.remove('rec');
+          micBtn.textContent = '🎤 Falar';
+          const blob = new Blob(audioChunks, { type: mime });
+          const reader = new FileReader();
+          reader.onloadend = () => submitSelection('analyze', reader.result, mime);
+          reader.readAsDataURL(blob);
+        };
+        isRecording = true;
+        micBtn.classList.add('rec');
+        micBtn.textContent = '⏹ Enviar voz';
+        recorder.start();
+      } catch (err) {
+        queryInput.placeholder = 'Microfone indisponível: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
