@@ -22,7 +22,8 @@ Before you start, **make sure to follow this tutorial to set up the voice agent 
 1. Create the Virtual Envrionment first!
 2. Activate it
 3. Install all the required libraries in the requirements.txt file
-4. In the .ENV - File you should paste your API-Keys and your LiveKit Secret, LiveKit URL.
-   If you want to use the Send Email Tool also specify your Gmail Account and App Password. 
+4. Copy `.env.example` to a new file named `.env` (`cp .env.example .env`, or `copy .env.example .env` on Windows) and paste your API-Keys, your LiveKit Secret and LiveKit URL into it.
+   If you want to use the Send Email Tool also specify your Gmail Account and App Password.
+   The `.env` file is listed in `.gitignore`: never commit it, because it holds your real keys.
 5. Make sure that your LiveKit Account is set-up correctly. 
 
